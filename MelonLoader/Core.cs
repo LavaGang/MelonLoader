@@ -117,9 +117,9 @@ namespace MelonLoader
             // if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             //  NativeStackWalk.LogNativeStackTrace();
 
-            Fixes.Dotnet.DotnetAssemblyLoadContextFix.Install();
             Fixes.Dotnet.DotnetSimpleNameValidationFix.Install();
             Fixes.Dotnet.NativeLibraryFix.Install();
+            Fixes.Dotnet.DotnetModHandlerRedirectionFix.Install();
 #endif
 
             if (LoaderConfig.Current.Loader.ForcedInvariantCulture)
