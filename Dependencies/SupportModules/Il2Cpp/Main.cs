@@ -74,7 +74,7 @@ namespace MelonLoader.Support
 
             try
             {
-                Il2CppInitialize();
+                //Il2CppInitialize();
             }
             catch (Exception ex)
             {
