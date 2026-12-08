@@ -67,6 +67,12 @@
 	<!--
 		Platform Defaults
 	-->
+
+    <PropertyGroup Condition="'$(TargetFramework)' == '$(DotNetTarget)'">
+        <TieredPGO>false</TieredPGO>
+        <TieredCompilation>false</TieredCompilation>
+    </PropertyGroup>
+
 	<PropertyGroup Condition="'$(ForceRID)' != ''">
 		<RuntimeIdentifier>$(ForceRID)</RuntimeIdentifier>
     </PropertyGroup>
