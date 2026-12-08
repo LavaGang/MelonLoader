@@ -63,7 +63,7 @@ namespace MelonLoader.Support
             Il2CppInteropRuntime runtime = Il2CppInteropRuntime.Create(new()
             {
                 DetourProvider = new MelonDetourProvider(),
-                UnityVersion = new Version(
+                UnityVersion = new(
                     InternalUtils.UnityInformationHandler.EngineVersion.Major,
                     InternalUtils.UnityInformationHandler.EngineVersion.Minor,
                     InternalUtils.UnityInformationHandler.EngineVersion.Build)

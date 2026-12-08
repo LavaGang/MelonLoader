@@ -46,13 +46,6 @@ namespace MelonLoader.Fixes.Il2CppInterop
                 "xxxxxxxxxxxxxx????xxxxxxxxxxxxx", 
                 0,
                 false),
-            
-            // https://github.com/BepInEx/Il2CppInterop/pull/291
-            new(
-                "\x48\x89\x5C\x24\x08\x57\x48\x81\xEC\x00\x00\x00\x00\x48\x8B\x41\x10\x48\x8B\xD9\x48\x8B\xFA\x48\x2B\x98", 
-                "xxxxxxxxx????xxxxxxxxxxxxx", 
-                0,
-                false),
         };
 
         internal static void Install()

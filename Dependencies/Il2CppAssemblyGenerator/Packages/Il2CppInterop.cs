@@ -36,7 +36,7 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
             var resolver = new InteropResolver();
             var inputAssemblies = Directory.GetFiles(Core.cpp2il.OutputFolder)
                 .Where(f => f.EndsWith(".dll"))
-                .Select(f => ModuleDefinition.FromFile(f, new ModuleReaderParameters() { ModuleResolver = resolver }))
+                .Select(f => ModuleDefinition.FromFile(f, new ModuleReaderParameters() { ModuleResolver = resolver }, false))
                 .Select(f => { resolver.Add(f); return f; })
                 .Select(f => f.Assembly)
                 .ToList();
@@ -138,7 +138,7 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
             _cache[module.Name] = module;
         }
 
-        public ModuleDefinition Resolve(string name)
+        public ModuleDefinition Resolve(string name, ModuleDefinition originModule)
         {
             return _cache.GetValueOrDefault(name);
         }
