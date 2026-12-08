@@ -45,23 +45,43 @@
 
 ### v0.7.4
 
-1. Bumped Bootstrap .NET version to 10   (Credits to [ds5678](https://github.com/ds5678))
-2. Changed Portable Dotnet Handling to download from official Microsoft Sources
-3. Implemented --cpp2il.keepoutput launch option for keeping Cpp2IL output after generation is attempted
-4. Implemented support for MacOS Arm64   (Credits to [kkorenn](https://github.com/kkorenn))
-5. Improved RemoteAPI outage handling to report one warning instead of an error per host and retain cached Il2Cpp generation settings   (Credits to [batmanwarrior](https://github.com/batmanwarrior))
-6. Fixed an issue with stale Cpp2IL output being reused for assembly generation   (Credits to [ifBars](https://github.com/ifBars))
-7. Fixed an issue with Logging sometimes deleting the newest log instead of the oldest in rotation   (Credits to [JesseWV](https://github.com/JesseWV))
-8. Fixed an issue with Melon Callback Registry not failing gracefully   (Credits to [ObjectInSpace](https://github.com/ObjectInSpace))
-9. Fixed an issue with MacOS using the wrong NativeLibrary Load method resulting in unhandled exceptions
-10. Fixed an issue with .NET 6 Portable Tar Extraction throwing an End of File exception
-11. Fixed an issue with RegisterTypeInIl2Cpp and RegisterTypeInIl2CppWithInterfaces attributes not gracefully failing when exceptions are thrown
-12. Fixed an issue with MacOS host arguments not being read correctly   (Credits to [johanntan](https://github.com/johanntan))
-13. Fixed an issue with MacOS not discovering the Unity app bundle correctly   (Credits to [johanntan](https://github.com/johanntan))
-14. Fixed an issue with plthook on MacOS not applying chained-fixup correctly   (Credits to [johanntan](https://github.com/johanntan))
-15. Fixed an issue with plthook application being used earlier than logging initialization resulting in lost error logs
-16. Fixed an issue with MelonEnvironment using an incorrect path for UnityPlayer and GameAssembly
-17. Fixed a race condition issue with the load order of Bootstrap/Proxy and UnityPlayer
+1. Changed default proxy on Windows from ``version.dll`` to ``winhttp.dll``
+2. Bumped Bootstrap .NET version to 10   (Credits to [ds5678](https://github.com/ds5678))
+3. Updated ``AsmResolver`` to ``6.0.1``
+4. Updated ``Il2CppInterop`` to ``1.6.0-ci.1188``
+5. Changed Portable Dotnet Handling to download from official Microsoft Sources
+6. Rewrote Forced Invariant CultureInfo to be toggled from Config
+7. Implemented ``--cpp2il.keepoutput`` launch option for keeping Cpp2IL output after generation is attempted
+8. Implemented support for MacOS on Arm64   (Credits to [kkorenn](https://github.com/kkorenn))
+9. Implemented support for Windows and Linux on Arm64
+10. Implemented additional signatures to Il2CppInterop's Class::GetFieldDefaultValue Hook
+11. Implemented support for Nightly Cpp2IL builds when running under Arm64
+12. Improved RemoteAPI outage handling to report one warning instead of an error per host and retain cached Il2Cpp generation settings   (Credits to [batmanwarrior](https://github.com/batmanwarrior))
+13. Fixed a race condition issue with the load order of Bootstrap/Proxy and UnityPlayer
+14. Fixed an issue with stale Cpp2IL output being reused for assembly generation   (Credits to [ifBars](https://github.com/ifBars))
+15. Fixed an issue with Logging sometimes deleting the newest log instead of the oldest in rotation   (Credits to [JesseWV](https://github.com/JesseWV))
+16. Fixed an issue with Melon Callback Registry not failing gracefully   (Credits to [ObjectInSpace](https://github.com/ObjectInSpace))
+17. Fixed an issue with MacOS using the wrong NativeLibrary Load method resulting in unhandled exceptions
+18. Fixed an issue with .NET 6 Portable Tar Extraction throwing an End of File exception
+19. Fixed an issue with RegisterTypeInIl2Cpp and RegisterTypeInIl2CppWithInterfaces attributes not gracefully failing when exceptions are thrown
+20. Fixed an issue with MacOS host arguments not being read correctly   (Credits to [johanntan](https://github.com/johanntan))
+21. Fixed an issue with MacOS not discovering the Unity app bundle correctly   (Credits to [johanntan](https://github.com/johanntan))
+22. Fixed an issue with plthook on MacOS not applying chained-fixup correctly   (Credits to [johanntan](https://github.com/johanntan))
+23. Fixed an issue with plthook application being used earlier than logging initialization resulting in lost error logs
+24. Fixed an issue with MelonEnvironment using an incorrect path for UnityPlayer and GameAssembly
+25. Fixed an issue with Arm64 MonoMod Detours weren't being used on MacOS   (Credits to [jweivy](https://github.com/jweivy))
+26. Fixed an issue with MacOS module memory size overrunning the last mapped page   (Credits to [Ketlark](https://github.com/Ketlark))
+27. Fixed an issue with Assembly Generator passing inherited DYLD_INSERT_LIBRARIES to child processes   (Credits to [jweivy](https://github.com/jweivy) & [Ketlark](https://github.com/Ketlark))
+28. Fixed an issue with ClrMD detour sanity check breaking under MacOS   (Credits to [Ketlark](https://github.com/Ketlark))
+29. Fixed an issue with plthook not allowing Non-ASCII path characters on Windows   (Credits to [yutho-o](https://github.com/yutho-o))
+30. Fixed an issue with Assembly Resolver not pointing Il2CppSystem.Private.CoreLib to Il2Cppmscorlib for fallback
+31. Fixed an issue with Il2CppInterop XRef Cache was being used under Arm64
+32. Fixed an issue with Il2Cpp ICall Injector having the used detour picked up by garbage collection
+33. Fixed an issue with MelonPreferences using Entry Name as Category Name
+34. Fixed an issue with Bootstrap FileDownload not allowing No Content Length in Header
+35. Fixed an issue with should_save not being checked in MelonLogger.Msg   (Credits to [armadavalor](https://github.com/armadavalor))
+36. Fixed an issue with skipStackTrace not being checked in MelonPreferences.CreateCategory   (Credits to [Jiritsuteki](https://github.com/Jiritsuteki))
+37. Fixed an issue with Il2CppInterop Class::GetFieldDefaultValue Hook on newer Unity 6000.x builds
 
 ---
 
