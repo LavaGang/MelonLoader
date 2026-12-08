@@ -1,4 +1,4 @@
-#if OSX && NET6_0_OR_GREATER
+#if NET6_0_OR_GREATER
 using System;
 using System.IO;
 using System.Reflection;
@@ -8,7 +8,7 @@ using MelonLoader.Utils;
 
 namespace MelonLoader.Fixes.Dotnet;
 
-// This fix helps il2cppinterop to find GameAssembly.dylib
+// This fix helps il2cppinterop to find GameAssembly
 public class NativeLibraryFix
 {
     internal static void Install()

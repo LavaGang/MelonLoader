@@ -133,6 +133,7 @@ namespace MelonLoader
 
             Fixes.Dotnet.DotnetAssemblyLoadContextFix.Install();
             Fixes.Dotnet.DotnetSimpleNameValidationFix.Install();
+            Fixes.Dotnet.NativeLibraryFix.Install();
 #endif
 
             if (LoaderConfig.Current.Loader.ForcedInvariantCulture)
@@ -148,18 +149,11 @@ namespace MelonLoader
 
             Fixes.AsmResolver.AsmResolverUtf8StringConcatFix.Install();
             Fixes.Il2CppInterop.Il2CppInteropUnmangleMethodNameFix.Install();
-
             Fixes.Il2CppInterop.Il2CppInteropExceptionLog.Install();
-
-#if OSX
-            Fixes.Dotnet.NativeLibraryFix.Install();
-#endif
-
             Fixes.Il2CppInterop.Il2CppInteropFixes.Install();
             //Fixes.Il2CppInterop.Il2CppInteropIl2CppObjectBaseFix.Install();
             Fixes.Il2CppInterop.Il2CppInteropInjectorHelpersSetupFix.Install();
             Fixes.Il2CppInterop.Il2CppInteropGetFieldDefaultValueFix.Install();
-            Fixes.Il2CppInterop.Il2CppInteropTypeDefinitionIndexFix.Install();
             Fixes.Il2CppInterop.Il2CppICallInjector.Install();
 
 #endif
