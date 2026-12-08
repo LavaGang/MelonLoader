@@ -1,7 +1,7 @@
 ## What's Changed:
 * Bumped Bootstrap .NET version to 10
 * Updated ``AsmResolver`` to ``6.0.1``
-* Updated ``Il2CppInterop`` to ``1.6.0-ci.1188``
+* Updated ``Il2CppInterop`` to ``1.6.0-ci.1191``
 * Changed Portable Dotnet Handling to download from official Microsoft Sources
 * Rewrote Forced Invariant CultureInfo to be toggled from Config
 * Implemented ``--cpp2il.keepoutput`` launch option for keeping Cpp2IL output after generation is attempted

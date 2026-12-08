@@ -48,7 +48,7 @@
 1. Changed default proxy on Windows from ``version.dll`` to ``winhttp.dll``
 2. Bumped Bootstrap .NET version to 10   (Credits to [ds5678](https://github.com/ds5678))
 3. Updated ``AsmResolver`` to ``6.0.1``
-4. Updated ``Il2CppInterop`` to ``1.6.0-ci.1188``
+4. Updated ``Il2CppInterop`` to ``1.6.0-ci.1191``
 5. Changed Portable Dotnet Handling to download from official Microsoft Sources
 6. Rewrote Forced Invariant CultureInfo to be toggled from Config
 7. Implemented ``--cpp2il.keepoutput`` launch option for keeping Cpp2IL output after generation is attempted
