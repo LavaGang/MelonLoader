@@ -74,6 +74,12 @@ namespace MelonLoader.Fixes.Il2CppInterop
                     "GenericMethodGetMethodHook", _injectorType, 
                     "GenericMethodGetMethodHook_Unity6", _injectorType, 
                     instructions);
+            
+#if LINUX
+            instructions = RemoveField(
+                "GetFieldDefaultValueHook", _injectorType,
+                instructions);
+#endif
 
             return instructions;
         }
@@ -90,6 +96,38 @@ namespace MelonLoader.Fixes.Il2CppInterop
                 new(i => i.LoadsField(AccessTools.Field(targetContainingType, targetFieldName)))
             ]).Operand = AccessTools.Field(replacementContainingType, replacementFieldName);
             return codeMatcher.InstructionEnumeration();
+        }
+
+        private static IEnumerable<CodeInstruction> RemoveField(
+            string targetFieldName,
+            Type targetContainingType,
+            IEnumerable<CodeInstruction> instructions)
+        {
+            var field = AccessTools.Field(targetContainingType, targetFieldName);
+
+            var matcher = new CodeMatcher(instructions);
+
+            matcher.MatchStartForward(
+                new CodeMatch(i => i.LoadsField(field))
+            );
+
+            if (!matcher.IsValid)
+                return instructions;
+
+            // Capture labels from the first instruction being removed
+            var labels = matcher.Instruction.labels;
+
+            // Move to next instruction AFTER the removed block
+            matcher.Advance(2);
+
+            // Reattach labels so branches still work
+            matcher.Instruction.labels.AddRange(labels);
+
+            // Go back and remove the original instructions
+            matcher.Advance(-2);
+            matcher.RemoveInstructions(2);
+
+            return matcher.InstructionEnumeration();
         }
     }
 }
