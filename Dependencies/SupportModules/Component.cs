@@ -55,6 +55,9 @@ namespace MelonLoader.Support
             MelonCoroutines._queue.Clear();
         }
 
+#if SM_Il2Cpp
+        [Il2CppMethod]
+#endif
         void Start()
         {
             if ((Main.component == null) || (Main.component != this))
@@ -64,11 +67,17 @@ namespace MelonLoader.Support
             Main.Interface.OnApplicationLateStart();
         }
 
+#if SM_Il2Cpp
+        [Il2CppMethod]
+#endif
         void Awake()
         {
             ProcessCoroutineQueue();
         }
 
+#if SM_Il2Cpp
+        [Il2CppMethod]
+#endif
         void Update()
         {
             if ((Main.component == null) || (Main.component != this))
@@ -81,6 +90,9 @@ namespace MelonLoader.Support
             Main.Interface.Update();
         }
 
+#if SM_Il2Cpp
+        [Il2CppMethod]
+#endif
         void OnDestroy()
         {
             if ((Main.component == null) || (Main.component != this))
@@ -95,6 +107,9 @@ namespace MelonLoader.Support
             OnApplicationDefiniteQuit();
         }
 
+#if SM_Il2Cpp
+        [Il2CppMethod]
+#endif
         void OnApplicationQuit()
         {
             if ((Main.component == null) || (Main.component != this))
@@ -109,6 +124,9 @@ namespace MelonLoader.Support
             Main.Interface.DefiniteQuit();
         }
 
+#if SM_Il2Cpp
+        [Il2CppMethod]
+#endif
         void FixedUpdate()
         {
             if ((Main.component == null) || (Main.component != this))
@@ -117,6 +135,9 @@ namespace MelonLoader.Support
             Main.Interface.FixedUpdate();
         }
 
+#if SM_Il2Cpp
+        [Il2CppMethod]
+#endif
         void LateUpdate()
         {
             if ((Main.component == null) || (Main.component != this))
@@ -125,6 +146,9 @@ namespace MelonLoader.Support
             Main.Interface.LateUpdate();
         }
 
+#if SM_Il2Cpp
+        [Il2CppMethod]
+#endif
         void OnGUI()
         {
             if ((Main.component == null) || (Main.component != this))

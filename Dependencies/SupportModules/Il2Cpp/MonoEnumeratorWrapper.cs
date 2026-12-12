@@ -18,6 +18,7 @@ namespace MelonLoader.Support
 
         public Il2CppSystem.IObject Current
         {
+            [Il2CppMethod]
             get => enumerator.Current switch
                 {
                     IEnumerator next => new MonoEnumeratorWrapper(next),
@@ -27,6 +28,7 @@ namespace MelonLoader.Support
                 };
         }
 
+        [Il2CppMethod]
         public Il2CppSystem.Boolean MoveNext()
         {
             try
@@ -45,6 +47,7 @@ namespace MelonLoader.Support
             }
         }
         
+        [Il2CppMethod]
         public void Reset() => enumerator.Reset();
     }
 }
