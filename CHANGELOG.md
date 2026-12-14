@@ -82,6 +82,7 @@
 35. Fixed an issue with should_save not being checked in MelonLogger.Msg   (Credits to [armadavalor](https://github.com/armadavalor))
 36. Fixed an issue with skipStackTrace not being checked in MelonPreferences.CreateCategory   (Credits to [Jiritsuteki](https://github.com/Jiritsuteki))
 37. Fixed an issue with Il2CppInterop Class::GetFieldDefaultValue Hook on newer Unity 6000.x builds
+38. Implemented automatic use of Nightly Cpp2IL builds for games with Il2Cpp metadata newer than the pinned Cpp2IL release supports (Unity 6000.5+, metadata v107+)   (Credits to [Flln1215](https://github.com/Flln1215))
 
 ---
 
