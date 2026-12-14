@@ -13,15 +13,20 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
 
         internal static string _latestVersion = "2022.1.0-pre-release.21";
 
-        private static bool _shouldUseNightly = 
+        // Newest IL2CPP metadata version that the _latestVersion release can read.
+        private const int LatestReleaseMaxMetadataVersion = 106;
+
+        private static string _nightlyVersion = "2022.1.0-pre-release.22";
+        // Cpp2IL "development" CI run e57e5d5 (2026-11-28): reads metadata up to v108 (Unity 6000.6).
+        private static string _nightlyRunId = "46156842681";
+
+        // Declared after the nightly fields: static initializers run in order and the check logs them.
+        private static bool _shouldUseNightly =
 #if ARM64
             true;
 #else
-            false;
+            GameNeedsNewerMetadataSupport();
 #endif
-        
-        private static string _nightlyVersion = "2022.1.0-pre-release.22";
-        private static string _nightlyRunId = "34694167702";
 
         private static string ReleaseName =>
             MelonUtils.IsWindows ? "Windows" : MelonUtils.IsUnix ? "Linux" : "OSX";
@@ -102,6 +107,34 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
                     $"https://github.com/SamboyCoding/{Name}/releases/download/{Version}/{Name}-{Version}-{ReleaseName}";
                 if (MelonUtils.IsWindows)
                     URL += ".exe";
+            }
+        }
+
+        // Unity 6000.5+ ships IL2CPP metadata newer than the pinned Cpp2IL release understands
+        // ("Unsupported metadata version found! We support 23-106, got 108"). Such games need the nightly build.
+        private static bool GameNeedsNewerMetadataSupport()
+        {
+            try
+            {
+                string metadataPath = Path.Combine(MelonEnvironment.Il2CppDataDirectory, "Metadata", "global-metadata.dat");
+                if (!File.Exists(metadataPath))
+                    return false;
+
+                using var stream = File.OpenRead(metadataPath);
+                using var reader = new BinaryReader(stream);
+                if (stream.Length < 8 || reader.ReadUInt32() != 0xFAB11BAF)
+                    return false; // Unknown or encrypted header: keep the default.
+
+                int metadataVersion = reader.ReadInt32();
+                if (metadataVersion <= LatestReleaseMaxMetadataVersion)
+                    return false;
+
+                Core.Logger.Msg($"Il2Cpp metadata v{metadataVersion} is newer than Cpp2IL {_latestVersion} supports (v{LatestReleaseMaxMetadataVersion}), using Cpp2IL nightly {_nightlyVersion} (run {_nightlyRunId})");
+                return true;
+            }
+            catch
+            {
+                return false;
             }
         }
 
