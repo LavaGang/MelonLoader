@@ -10,10 +10,6 @@ internal static class ConsoleHandler
 #if WINDOWS
     internal static nint OutputHandle;
     internal static nint ErrorHandle;
-
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-    private delegate int CloseHandleFn(uint hObject);
-    private static readonly CloseHandleFn HookCloseHandleDelegate = HookCloseHandle;
 #endif
 
 #if LINUX
@@ -75,7 +71,7 @@ internal static class ConsoleHandler
 #elif WINDOWS
         PltHook.InstallHooks(
         [
-            ("CloseHandle", Marshal.GetFunctionPointerForDelegate(HookCloseHandleDelegate)),
+            ("CloseHandle", WindowsNative.GetCloseHandleHook(OutputHandle, ErrorHandle))
         ]);
 #endif
     }
@@ -106,19 +102,6 @@ internal static class ConsoleHandler
             return 0;
         }
         return LibcNative.FClose(stream);
-    }
-#endif
-
-#if WINDOWS
-    private static int HookCloseHandle(uint hObject)
-    {
-        if (hObject == OutputHandle || hObject == ErrorHandle)
-        {
-            MelonDebug.Log($"Prevented the CloseHandle of {(hObject == OutputHandle ? "stdout" : "stderr")}");
-            return 1;
-        }
-
-        return WindowsNative.CloseHandle(hObject);
     }
 #endif
 
