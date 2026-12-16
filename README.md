@@ -62,6 +62,22 @@ Use it to help Develop and Debug MelonLoader, Plugins, and Mods.
 
 ---
 
+## PLATFORM COMPATIBILITY:
+
+✅ = COMPATIBLE  
+❌ = NOT COMPATIBLE  
+🚧 = WORK IN PROGRESS  
+
+| | x86 | x64 | ARM64 |
+| - | - | - | - |
+| Windows | <span title="COMPATIBLE">✅</span> | <span title="COMPATIBLE">✅</span> | <span title="COMPATIBLE">✅</span> |
+| Linux | <span title="NOT COMPATIBLE">❌</span> | <span title="COMPATIBLE">✅</span> | <span title="COMPATIBLE">✅</span> |
+| MacOS | - | <span title="COMPATIBLE">✅</span> | <span title="COMPATIBLE">✅</span> |
+| Android | <span title="NOT COMPATIBLE">❌</span> | <span title="NOT COMPATIBLE">❌</span> | <span title="WORK IN PROGRESS">🚧</span> |
+| iOS | - | - | <span title="NOT COMPATIBLE">❌</span> |
+
+---
+
 ## REQUIREMENTS:
 
 ### Il2Cpp Games:
