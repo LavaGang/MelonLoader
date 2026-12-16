@@ -1,3 +1,5 @@
+using System;
+using System.Runtime.CompilerServices;
 using Tomlet;
 using Tomlet.Models;
 using UnityEngine;
@@ -17,9 +19,24 @@ namespace MelonLoader.Support.Preferences
             TomletMain.RegisterMapper(WriteRect, ReadRect);
             
 #if SM_Il2Cpp
-            TomletMain.RegisterMapper(WriteRectInt, ReadRectInt);
+            // Unused Unity types can be stripped from IL2CPP builds, so RectInt may be missing from the generated assemblies.
+            // Register it from its own method so a missing type only skips this mapper instead of failing the whole support module.
+            try
+            {
+                RegisterRectIntMapper();
+            }
+            catch (TypeLoadException)
+            {
+                MelonDebug.Msg("UnityEngine.RectInt is not available in this game, skipping its preferences mapper");
+            }
 #endif
         }
+
+#if SM_Il2Cpp
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void RegisterRectIntMapper()
+            => TomletMain.RegisterMapper(WriteRectInt, ReadRectInt);
+#endif
 
         private static Color ReadColor(TomlValue value)
         {
