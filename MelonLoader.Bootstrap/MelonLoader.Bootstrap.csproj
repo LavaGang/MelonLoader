@@ -44,6 +44,29 @@
         <LinkerArg Include="/DEF:Exports.def" />
     </ItemGroup>
 
+    <!-- Keep the Windows handle filter inside the bootstrap, including for cross builds. -->
+    <Target Name="IncludeCloseHandleHook" BeforeTargets="SetupOSSpecificProps"
+            Condition="$(RuntimeIdentifier.StartsWith('win-'))">
+        <ItemGroup>
+            <NativeLibrary Include="$(NativeIntermediateOutputPath)CloseHandleHook.obj" />
+        </ItemGroup>
+    </Target>
+
+    <Target Name="BuildCloseHandleHook" BeforeTargets="LinkNative"
+            Condition="$(RuntimeIdentifier.StartsWith('win-'))"
+            Inputs="Logging/CloseHandleHook.c;$(MSBuildProjectFullPath)"
+            Outputs="$(NativeIntermediateOutputPath)CloseHandleHook.obj">
+        <PropertyGroup>
+            <ClangArch Condition="'$(RuntimeIdentifier)' == 'win-x64'">x86_64</ClangArch>
+            <ClangArch Condition="'$(RuntimeIdentifier)' == 'win-x86'">i686</ClangArch>
+            <ClangArch Condition="'$(RuntimeIdentifier)' == 'win-arm64'">aarch64</ClangArch>
+        </PropertyGroup>
+        <Exec Condition="'$(OS)' == 'Windows_NT'"
+              Command="&quot;$(_CppToolsDirectory)cl.exe&quot; /nologo /c /O2 /Zl /Fo&quot;$(NativeIntermediateOutputPath)CloseHandleHook.obj&quot; Logging/CloseHandleHook.c" />
+        <Exec Condition="'$(OS)' != 'Windows_NT'"
+              Command="clang --target=$(ClangArch)-pc-windows-msvc -c -O2 -o &quot;$(NativeIntermediateOutputPath)CloseHandleHook.obj&quot; Logging/CloseHandleHook.c" />
+    </Target>
+
     <!-- Force ld64 to keep _SetRlimitHook and, by extension, the __DATA,__interpose struct
          that references it. Without this, dead-stripping removes the interpose entry that
          triggers MelonLoader on macOS, because nothing in the managed code references it. -->
