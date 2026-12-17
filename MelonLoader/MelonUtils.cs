@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using MonoMod.Cil;
@@ -18,14 +17,12 @@ using AssetsTools.NET.Extra;
 using MelonLoader.Lemons.Cryptography;
 using MelonLoader.Utils;
 
-#pragma warning disable 0618
-
 namespace MelonLoader
 {
     public static class MelonUtils
     {
         private static NativeLibrary.StringDelegate WineGetVersion;
-        private static readonly Random RandomNumGen = new();
+        //private static readonly Random RandomNumGen = new();
         private static readonly MethodInfo StackFrameGetMethod = typeof(StackFrame).GetMethod("GetMethod", BindingFlags.Instance | BindingFlags.Public);
         private static readonly LemonSHA256 sha256 = new();
         private static readonly LemonSHA512 sha512 = new();
@@ -51,63 +48,104 @@ namespace MelonLoader
             UnityInformationHandler.Setup();
 
             CurrentGameAttribute = new MelonGameAttribute(UnityInformationHandler.GameDeveloper, UnityInformationHandler.GameName);
-            CurrentPlatform = IsGame32Bit() ? MelonPlatformAttribute.CompatiblePlatforms.WINDOWS_X86 : MelonPlatformAttribute.CompatiblePlatforms.WINDOWS_X64;
             CurrentDomain = IsGameIl2Cpp() ? MelonPlatformDomainAttribute.CompatibleDomains.IL2CPP : MelonPlatformDomainAttribute.CompatibleDomains.MONO;
+
+            if (IsWindows)
+                CurrentPlatform = IsGame32Bit() ? MelonPlatformAttribute.CompatiblePlatforms.WINDOWS_X86 : MelonPlatformAttribute.CompatiblePlatforms.WINDOWS_X64;
+            if (IsUnix)
+                CurrentPlatform = MelonPlatformAttribute.CompatiblePlatforms.LINUX;
+            if (IsMac)
+                CurrentPlatform = MelonPlatformAttribute.CompatiblePlatforms.MAC;
         }
 
-        [Obsolete("Use MelonEnvironment.MelonBaseDirectory instead")]
-        public static string BaseDirectory => MelonEnvironment.MelonBaseDirectory;
-        [Obsolete("Use MelonEnvironment.GameRootDirectory instead")]
-        public static string GameDirectory => MelonEnvironment.GameRootDirectory;
-        [Obsolete("Use MelonEnvironment.MelonLoaderDirectory instead")]
-        public static string MelonLoaderDirectory => MelonEnvironment.MelonLoaderDirectory;
-        [Obsolete("Use MelonEnvironment.UserDataDirectory instead")]
-        public static string UserDataDirectory => MelonEnvironment.UserDataDirectory;
-        [Obsolete("Use MelonEnvironment.UserLibsDirectory instead")]
-        public static string UserLibsDirectory => MelonEnvironment.UserLibsDirectory;
         public static MelonPlatformAttribute.CompatiblePlatforms CurrentPlatform { get; private set; }
         public static MelonPlatformDomainAttribute.CompatibleDomains CurrentDomain { get; private set; }
         public static MelonGameAttribute CurrentGameAttribute { get; private set; }
         public static T Clamp<T>(T value, T min, T max) where T : IComparable<T> { if (value.CompareTo(min) < 0) return min; if (value.CompareTo(max) > 0) return max; return value; }
         public static string HashCode { get; private set; }
 
-        public static int RandomInt()
+        // TO-DO: Remove this
+        public static unsafe bool IsGame32Bit() =>
+#if X64
+            false;
+#else
+            true;
+#endif
+
+        // TO-DO: Replace Method Body with Value returned from Bootstrap
+        public static bool IsGameIl2Cpp() =>
+#if NET6_0_OR_GREATER
+            true;
+#else
+            false;
+#endif
+
+        // TO-DO: Replace Method Body with Value returned from Bootstrap
+        public static bool IsOldMono()
         {
-            lock (RandomNumGen)
-                return RandomNumGen.Next();
+#if OSX
+            string frameworksPath = Path.Combine(MelonEnvironment.GameExecutablePath, "Contents/Frameworks");
+            if (!Directory.Exists(frameworksPath))
+            {
+                string[] apps = Directory.Exists(MelonEnvironment.MelonBaseDirectory)
+                    ? Directory.GetDirectories(MelonEnvironment.MelonBaseDirectory, "*.app", SearchOption.TopDirectoryOnly)
+                    : new string[0];
+                if (apps.Length == 1)
+                    frameworksPath = Path.Combine(apps[0], "Contents/Frameworks");
+            }
+            if (!Directory.Exists(frameworksPath))
+                return false;
+
+            var libs = Directory.GetFiles(frameworksPath, "*.dylib", SearchOption.AllDirectories);
+            return libs.Select(Path.GetFileName).Contains("libmono.0.dylib");
+#else
+            return File.Exists(MelonEnvironment.UnityGameDataDirectory + "\\Mono\\mono.dll") ||
+                   File.Exists(MelonEnvironment.UnityGameDataDirectory + "\\Mono\\libmono.so");
+#endif
         }
 
-        public static int RandomInt(int max)
-        {
-            lock (RandomNumGen)
-                return RandomNumGen.Next(max);
-        }
+        public static bool IsUnderWineOrSteamProton() => WineGetVersion is not null;
 
-        public static int RandomInt(int min, int max)
-        {
-            lock (RandomNumGen)
-                return RandomNumGen.Next(min, max);
-        }
-
-        public static double RandomDouble()
-        {
-            lock (RandomNumGen)
-                return RandomNumGen.NextDouble();
-        }
-
-        public static string RandomString(int length)
-        {
-            StringBuilder builder = new();
-            for (int i = 0; i < length; i++)
-                builder.Append(Convert.ToChar(Convert.ToInt32(Math.Floor(25 * RandomDouble())) + 65));
-            return builder.ToString();
-        }
-
-        public static PlatformID GetPlatform => Environment.OSVersion.Platform;
+        public static PlatformID GetPlatform =>
+#if !NET6_0_OR_GREATER
+            Environment.OSVersion.Platform;
+#else
+            GetPlatformFromRuntimeInformation();
+#endif
 
         public static bool IsUnix => GetPlatform is PlatformID.Unix;
         public static bool IsWindows => GetPlatform is PlatformID.Win32NT or PlatformID.Win32S or PlatformID.Win32Windows or PlatformID.WinCE;
         public static bool IsMac => GetPlatform is PlatformID.MacOSX;
+
+#if NET6_0_OR_GREATER
+        private static PlatformID GetPlatformFromRuntimeInformation()
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                return PlatformID.Win32NT;
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+                return PlatformID.MacOSX;
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                return PlatformID.Unix;
+            return Environment.OSVersion.Platform;
+        }
+#endif
+
+        public static string GetPathAncestor(string path, int parentLevel)
+        {
+            if (parentLevel <= 0)
+                return path;
+
+            string lastValidPath = path;
+            for (int i = 0; i < parentLevel; i++)
+            {
+                string parentPath = Path.GetDirectoryName(lastValidPath);
+                if (parentPath is null)
+                    return lastValidPath;
+                lastValidPath = parentPath;
+            }
+
+            return lastValidPath;
+        }
 
         public static void SetCurrentDomainBaseDirectory(string dirpath, AppDomain domain = null)
         {
@@ -172,7 +210,7 @@ namespace MelonLoader
             => GetMelonFromAssembly(((MethodBase)StackFrameGetMethod.Invoke(sf, new object[0]))?.DeclaringType?.Assembly);
 
         private static MelonBase GetMelonFromAssembly(Assembly asm)
-            => asm == null ? null : MelonHandler.Plugins.Cast<MelonBase>().FirstOrDefault(x => x.Assembly == asm) ?? MelonHandler.Mods.FirstOrDefault(x => x.Assembly == asm);
+            => asm == null ? null : MelonPlugin.RegisteredMelons.Cast<MelonBase>().FirstOrDefault(x => x.MelonAssembly.Assembly == asm) ?? MelonMod.RegisteredMelons.FirstOrDefault(x => x.MelonAssembly.Assembly == asm);
 
         public static string ComputeSimpleSHA256Hash(string filePath)
         {
@@ -230,6 +268,7 @@ namespace MelonLoader
             return result.ToString();
         }
 
+        [Obsolete("Please use Newtonsoft.Json or System.Text.Json instead. This will be removed in a future version.", true)]
         public static T ParseJSONStringtoStruct<T>(string jsonstr)
         {
             if (string.IsNullOrEmpty(jsonstr))
@@ -260,7 +299,6 @@ namespace MelonLoader
         public static T[] PullAttributesFromAssembly<T>(Assembly asm, bool inherit = false) where T : Attribute
         {
             Attribute[] att_tbl = Attribute.GetCustomAttributes(asm, inherit);
-
             if ((att_tbl == null) || (att_tbl.Length <= 0))
                 return null;
 
@@ -306,11 +344,11 @@ namespace MelonLoader
                 //MelonLogger.Error($"Failed to get all types in assembly {asm.FullName} due to: {ex.Message}", ex);
                 returnval = ex.Types; 
             }
-            //catch (Exception ex)
-            //{
+            catch //(Exception ex)
+            {
                 //MelonLogger.Error($"Failed to get all types in assembly {asm.FullName} due to: {ex.Message}", ex);
-            //    returnval = null;
-            //}
+                //returnval = null;
+            }
             return returnval.Where(x => (x != null) && (predicate == null || predicate(x)));
         }
 
@@ -366,6 +404,43 @@ namespace MelonLoader
             {
                 return false;
             }
+        }
+
+        public static void TryPatchAll(this HarmonyLib.Harmony harmony, Assembly assembly)
+            => TryPatchAll(harmony, assembly, false);
+        
+        public static List<MethodInfo> TryPatchAll(this HarmonyLib.Harmony harmony,
+            Assembly assembly, 
+            bool allowUnannotatedType)
+        {
+            List<MethodInfo> patches = new();
+            var allTypes = assembly.GetValidTypes();
+            foreach (var type in allTypes)
+            {
+                List<MethodInfo> newPatches = harmony.TryPatchAll(type, allowUnannotatedType);
+                if ((newPatches != null) && (newPatches.Count > 0))
+                    patches.AddRange(newPatches);
+            }
+            return patches;
+        }
+
+        public static void TryPatchAll(this HarmonyLib.Harmony harmony, Type type)
+            => TryPatchAll(harmony, type, true);
+        
+        public static List<MethodInfo> TryPatchAll(this HarmonyLib.Harmony harmony, 
+            Type type, 
+            bool allowUnannotatedType)
+        {
+            try
+            {
+                var proc = harmony.CreateClassProcessor(type, allowUnannotatedType);
+                return proc.Patch();
+            }
+            catch
+            {
+            }
+
+            return null;
         }
 
         public static HarmonyMethod ToNewHarmonyMethod(this MethodInfo methodInfo)
@@ -452,52 +527,31 @@ namespace MelonLoader
 
         public static ClassPackageFile LoadIncludedClassPackage(this AssetsManager assetsManager)
         {
+			var asm = typeof(MelonUtils).Assembly;
+            var names = asm.GetManifestResourceNames();
+            string resourceName = null;
+            foreach (var name in names)
+                if (name.Contains("classdata"))
+                {
+                    resourceName = name;
+                    break;
+                }
+            if (string.IsNullOrEmpty(resourceName))
+                return null;
+
             ClassPackageFile classPackage = null;
-            using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("MelonLoader.Resources.classdata.tpk"))
+            using (var stream = asm.GetManifestResourceStream(resourceName))
                 classPackage = assetsManager.LoadClassPackage(stream);
             return classPackage;
         }
 
-        [Obsolete("MelonLoader.MelonUtils.GetUnityVersion() is obsolete. Please use MelonLoader.InternalUtils.UnityInformationHandler.EngineVersion instead.")]
-        public static string GetUnityVersion() => UnityInformationHandler.EngineVersion.ToStringWithoutType();
-        [Obsolete("MelonLoader.MelonUtils.GameDeveloper is obsolete. Please use MelonLoader.InternalUtils.UnityInformationHandler.GameDeveloper instead.")]
-        public static string GameDeveloper { get => UnityInformationHandler.GameDeveloper; }
-        [Obsolete("MelonLoader.MelonUtils.GameName is obsolete. Please use MelonLoader.InternalUtils.UnityInformationHandler.GameName instead.")]
-        public static string GameName { get => UnityInformationHandler.GameName; }
-        [Obsolete("MelonLoader.MelonUtils.GameVersion is obsolete. Please use MelonLoader.InternalUtils.UnityInformationHandler.GameVersion instead.")]
-        public static string GameVersion { get => UnityInformationHandler.GameVersion; }
-
-
-        #if !NET6_0
-        [MethodImpl(MethodImplOptions.InternalCall)]
-        public extern static bool IsGame32Bit();
-#else
-        public static bool IsGame32Bit() => !Environment.Is64BitProcess;
-#endif
-
-
-        public static bool IsGameIl2Cpp() => Directory.Exists(MelonEnvironment.Il2CppDataDirectory);
-
-        public static bool IsOldMono() => File.Exists(MelonEnvironment.UnityGameDataDirectory + "\\Mono\\mono.dll") || 
-                                          File.Exists(MelonEnvironment.UnityGameDataDirectory + "\\Mono\\libmono.so");
-
-        public static bool IsUnderWineOrSteamProton() => WineGetVersion is not null;
-
-        [Obsolete("Use MelonEnvironment.GameExecutablePath instead")]
-        public static string GetApplicationPath() => MelonEnvironment.GameExecutablePath;
-
-        [Obsolete("Use MelonEnvironment.UnityGameDataDirectory instead")]
-        public static string GetGameDataDirectory() => MelonEnvironment.UnityGameDataDirectory;
-
-        [Obsolete("Use MelonEnvironment.MelonManagedDirectory instead")]
-        public static string GetManagedDirectory() => MelonEnvironment.MelonManagedDirectory;
-
         public static void SetConsoleTitle(string title)
         {
-            if (!MelonLaunchOptions.Console.ShouldSetTitle || MelonLaunchOptions.Console.ShouldHide)
+            if (!BootstrapInterop.Library.IsConsoleOpen())
                 return;
 
-            Console.Title = title;
+            // Using reflection to avoid resolver errors
+            AccessTools.Property(typeof(Console), "Title")?.SetValue(null, title, null);
         }
 
         public static string GetFileProductName(string filepath)
@@ -567,7 +621,8 @@ namespace MelonLoader
                 return Environment.OSVersion.VersionString;
 
             if (IsUnderWineOrSteamProton())
-                return $"Wine {WineGetVersion()}";
+                return $"Wine/Proton {WineGetVersion()}";
+
             RtlGetVersion(out OsVersionInfo versionInformation);
             var minor = versionInformation.MinorVersion;
             var build = versionInformation.BuildNumber;
@@ -611,19 +666,43 @@ namespace MelonLoader
             return $"{versionString}";
         }
 
-        [Obsolete("Use NativeUtils.NativeHook instead")]
+        [Obsolete("Use MelonEnvironment.MelonBaseDirectory instead. This will be removed in a future update.", true)]
+        public static string BaseDirectory => MelonEnvironment.MelonBaseDirectory;
+        [Obsolete("Use MelonEnvironment.GameRootDirectory instead. This will be removed in a future update.", true)]
+        public static string GameDirectory => MelonEnvironment.GameRootDirectory;
+        [Obsolete("Use MelonEnvironment.MelonLoaderDirectory instead. This will be removed in a future update.", true)]
+        public static string MelonLoaderDirectory => MelonEnvironment.MelonLoaderDirectory;
+        [Obsolete("Use MelonEnvironment.UserDataDirectory instead. This will be removed in a future update.", true)]
+        public static string UserDataDirectory => MelonEnvironment.UserDataDirectory;
+        [Obsolete("Use MelonEnvironment.UserLibsDirectory instead. This will be removed in a future update.", true)]
+        public static string UserLibsDirectory => MelonEnvironment.UserLibsDirectory;
+
+        [Obsolete("MelonLoader.MelonUtils.GetUnityVersion() is obsolete. Please use MelonLoader.InternalUtils.UnityInformationHandler.EngineVersion instead. This will be removed in a future update.", true)]
+        public static string GetUnityVersion() => UnityInformationHandler.EngineVersion.ToStringWithoutType();
+        [Obsolete("MelonLoader.MelonUtils.GameDeveloper is obsolete. Please use MelonLoader.InternalUtils.UnityInformationHandler.GameDeveloper instead. This will be removed in a future update.", true)]
+        public static string GameDeveloper { get => UnityInformationHandler.GameDeveloper; }
+        [Obsolete("MelonLoader.MelonUtils.GameName is obsolete. Please use MelonLoader.InternalUtils.UnityInformationHandler.GameName instead. This will be removed in a future update.", true)]
+        public static string GameName { get => UnityInformationHandler.GameName; }
+        [Obsolete("MelonLoader.MelonUtils.GameVersion is obsolete. Please use MelonLoader.InternalUtils.UnityInformationHandler.GameVersion instead. This will be removed in a future update.", true)]
+        public static string GameVersion { get => UnityInformationHandler.GameVersion; }
+
+        [Obsolete("Use MelonEnvironment.GameExecutablePath instead. This will be removed in a future update.", true)]
+        public static string GetApplicationPath() => MelonEnvironment.GameExecutablePath;
+
+        [Obsolete("Use MelonEnvironment.UnityGameDataDirectory instead. This will be removed in a future update.", true)]
+        public static string GetGameDataDirectory() => MelonEnvironment.UnityGameDataDirectory;
+
+        [Obsolete("Use MelonEnvironment.MelonManagedDirectory instead. This will be removed in a future update.", true)]
+        public static string GetManagedDirectory() => MelonEnvironment.MelonManagedDirectory;
+
+        [Obsolete("Use NativeUtils.NativeHook instead. This will be removed in a future update.", true)]
         public static void NativeHookAttach(IntPtr target, IntPtr detour) => BootstrapInterop.NativeHookAttach(target, detour);
 
-        [Obsolete("Use NativeUtils.NativeHook instead")]
-#if NET6_0_OR_GREATER
+        [Obsolete("Use NativeUtils.NativeHook instead. This will be removed in a future update.", true)]
         internal static void NativeHookAttachDirect(IntPtr target, IntPtr detour) => BootstrapInterop.NativeHookAttachDirect(target, detour);
-#else
-        //On mono, NativeHookAttach *is* direct.
-        internal static void NativeHookAttachDirect(IntPtr target, IntPtr detour) => BootstrapInterop.NativeHookAttach(target, detour);
-#endif
-        [Obsolete("Use NativeUtils.NativeHook instead")]
-        public static void NativeHookDetach(IntPtr target, IntPtr detour) => BootstrapInterop.NativeHookDetach(target, detour);
 
+        [Obsolete("Use NativeUtils.NativeHook instead. This will be removed in a future update.", true)]
+        public static void NativeHookDetach(IntPtr target, IntPtr detour) => BootstrapInterop.NativeHookDetach(target, detour);
 
         //Removing these as they're private so mods shouldn't need them
         //Can potentially be redirected to MelonEnvironment if really needed.
@@ -634,5 +713,37 @@ namespace MelonLoader
         //[MethodImpl(MethodImplOptions.InternalCall)]
         //[return: MarshalAs(UnmanagedType.LPStr)]
         //private extern static string Internal_GetGameDirectory();
+
+        // public static int RandomInt()
+        // {
+        //     lock (RandomNumGen)
+        //         return RandomNumGen.Next();
+        // }
+        //
+        // public static int RandomInt(int max)
+        // {
+        //     lock (RandomNumGen)
+        //         return RandomNumGen.Next(max);
+        // }
+        //
+        // public static int RandomInt(int min, int max)
+        // {
+        //     lock (RandomNumGen)
+        //         return RandomNumGen.Next(min, max);
+        // }
+        //
+        // public static double RandomDouble()
+        // {
+        //     lock (RandomNumGen)
+        //         return RandomNumGen.NextDouble();
+        // }
+        //
+        // public static string RandomString(int length)
+        // {
+        //     StringBuilder builder = new();
+        //     for (int i = 0; i < length; i++)
+        //         builder.Append(Convert.ToChar(Convert.ToInt32(Math.Floor(25 * RandomDouble())) + 65));
+        //     return builder.ToString();
+        // }
     }
 }

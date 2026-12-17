@@ -1,5 +1,10 @@
 | Versions: |
 | - |
+| [v0.7.4](#v074) |
+| [v0.7.3](#v073) |
+| [v0.7.2](#v072) |
+| [v0.7.1](#v071) |
+| [v0.7.0](#v070) |
 | [v0.6.6](#v066) |
 | [v0.6.5](#v065) |
 | [v0.6.4](#v064) |
@@ -35,6 +40,251 @@
 | [v0.0.3](#v003) |
 | [v0.0.2](#v002) |
 | [v0.0.1](#v001) |
+
+---
+
+### v0.7.4
+
+1. Bumped Bootstrap .NET version to 10   (Credits to [ds5678](https://github.com/ds5678))
+2. Changed Portable Dotnet Handling to download from official Microsoft Sources
+3. Implemented --cpp2il.keepoutput launch option for keeping Cpp2IL output after generation is attempted
+4. Implemented support for MacOS Arm64   (Credits to [kkorenn](https://github.com/kkorenn))
+5. Improved RemoteAPI outage handling to report one warning instead of an error per host and retain cached Il2Cpp generation settings   (Credits to [batmanwarrior](https://github.com/batmanwarrior))
+6. Fixed an issue with stale Cpp2IL output being reused for assembly generation   (Credits to [ifBars](https://github.com/ifBars))
+7. Fixed an issue with Logging sometimes deleting the newest log instead of the oldest in rotation   (Credits to [JesseWV](https://github.com/JesseWV))
+8. Fixed an issue with Melon Callback Registry not failing gracefully   (Credits to [ObjectInSpace](https://github.com/ObjectInSpace))
+9. Fixed an issue with MacOS using the wrong NativeLibrary Load method resulting in unhandled exceptions
+10. Fixed an issue with .NET 6 Portable Tar Extraction throwing an End of File exception
+11. Fixed an issue with RegisterTypeInIl2Cpp and RegisterTypeInIl2CppWithInterfaces attributes not gracefully failing when exceptions are thrown
+12. Fixed an issue with MacOS host arguments not being read correctly   (Credits to [johanntan](https://github.com/johanntan))
+13. Fixed an issue with MacOS not discovering the Unity app bundle correctly   (Credits to [johanntan](https://github.com/johanntan))
+14. Fixed an issue with plthook on MacOS not applying chained-fixup correctly   (Credits to [johanntan](https://github.com/johanntan))
+15. Fixed an issue with plthook application being used earlier than logging initialization resulting in lost error logs
+16. Fixed an issue with MelonEnvironment using an incorrect path for UnityPlayer and GameAssembly
+17. Fixed a race condition issue with the load order of Bootstrap/Proxy and UnityPlayer
+
+---
+
+### v0.7.3
+
+1. Updated ``AsmResolver`` to ``6.0.0-beta.5``
+2. Updated ``Il2CppInterop`` to ``1.5.1-ci.845``
+3. Fixed an issue with ``[D]`` Debug Mode Identifier in Console Title not being appended when set with Game Information
+4. Fixed an issue with ``MelonUtils.SetConsoleTitle`` not working when ``DontSetTitle`` Console option is true
+5. Fixed an issue with ``Loader.cfg`` saving ``DebugMode`` as true when first launching with a Debug Build
+6. Implemented support for .NET Portable directories under ``<GAME>/dotnet`` and ``<GAME>/MelonLoader/Dependencies/dotnet``   (Credits to [JoShMiQueL](https://github.com/JoShMiQueL))
+7. Fixed compilation issues for MacOS
+8. Modified Il2Cpp Type Registration to be logged when in Debug Mode
+9. Fixed cross-compilation issues for Linux
+10. Fixed Initialization Issues with native Mono and Il2Cpp games on Linux
+11. Fixed an issue with Automatic Melon Harmony Patching looking for unannotated types
+12. Fixed UnityEngine.Il2CppAssetBundleManager to support Unity 6000+   (Credits to [Javialonqv](https://github.com/Javialonqv))
+13. Fixed NativeHook Functionality for Linux   (Credits to [aldelaro5](https://github.com/aldelaro5))
+14. Fixed AssemblyVerifier.IsNameValid to support Unicode Standard Annex 15   (Credits to [kohanis](https://github.com/kohanis))
+15. Fixed an issue with ``Loader.cfg`` having its values overwritten by defaults
+16. Fixed an issue with ``Loader.cfg`` not recreating missing options
+17. Fixed an issue with ArgumentException being thrown when parsing duplicate launch options
+18. Adjusted NuGet package to include package references   (Credits to [ds5678](https://github.com/ds5678))
+19. Fixed an issue with CoreClrDelegateFixer causing crashes under Wine/Proton
+20. Fixed NativeHook Backwards Compatibility
+21. Reverted BootstrapInterop NativeHook exports to utilize pointers again to work around recursive trampoline issue
+22. Fixed MelonUtils.TryPatchAll methods to allow returned list of generated patches
+23. Reimplemented warning for CoreClrDelegateFixer.SanityCheckDetour when reusing a pinned delegate
+24. Added ``0Harmony.dll`` to the list of assemblies to be force-resolved from the included file to fix resolve issues
+25. Fixed an issue with Warnings and Errors not having identifiers
+26. Aligned MelonUtils.TryPatchAll extensions to expected Harmony.PatchAll behavior
+27. Improved Il2CppInterop InjectionHelpers.Setup Fix
+28. Implemented Tomlet Mapping for Rect and RectInt
+29. Adjusted OnPreferencesSaved and OnPreferencesLoaded callbacks to fix an issue with them sometimes not being triggered
+30. Fixed Il2CppICallInjector to ignore shim methods that use GetPinnableReference
+31. Fixed an issue with MacOS Bootstrap not having the needed ``__interpose``   (Credits to [Rukongai](https://github.com/Rukongai))
+32. Added a Launch Script for easier MacOS installation   (Credits to [Rukongai](https://github.com/Rukongai))
+33. Fixed an issue with Il2CppICallInjector not handling complete Method Signatures
+34. Fixed UnityEngine.Il2CppImageConversionManager to support Unity 6000+   (Credits to [Javialonqv](https://github.com/Javialonqv))
+35. Improved .NET Portable Directory loading
+36. Fixed an issue with Bootstrap Core Pathing being used before Initialization   (Credits to [Squaduck](https://github.com/Squaduck))
+37. Rewrote .NET Handling to better abide by overrides
+38. Implemented Portable .NET Runtime Fallback to help minimize HostFxr load failures
+39. Fixed an issue with .NET Handling not abiding by Base Directory
+
+---
+
+### v0.7.2
+
+1. Removed Unneeded AsmResolverFix
+2. Fixed an issue with Platform Specification being incorrect on Platforms other than Windows
+3. Fixed Incorrect BuildInfo Values
+4. Implemented Backwards Compatibility for MelonLoader.BuildInfo to use MelonLoader.Properties.BuildInfo
+5. Fixed ColorARGB File Name to match the Class
+6. Fixed an issue with capturing stdout / stderr when capture player logs is disabled   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+7. Added "." as a starting exclusion for Melon Folders
+8. Implemented Exception Logging for Mono Invokes   (Credits to [slxdy](https://github.com/slxdy) :D)
+9. Reimplemented Il2CppInteropFixes
+10. Removed broken ClassInjector.SystemTypeFromIl2CppType Il2CppInterop fix
+11. Fixed an issue with Melon Attribute checks not gracefully failing when an Exception is Thrown
+12. Added AsmResolver.DotNet for Mono and MonoBleedingEdge Games
+13. Fixed an issue with MelonUtils.IsGameIl2Cpp sometimes returning incorrect values
+14. Reimplemented "manifest.json" Requirement for Recursive Melon Subfolder scanning
+15. Implemented Config Options for Subfolder Loading Customization
+16. Exposed "MelonFolderHandler" methods for Custom Melon Folder Exclusion
+17. Fixed an issue with empty strings in "PATH" Environment Variable causing crashes   (Credits to [Squaduck](https://github.com/Squaduck) :D)
+18. Fixed an issue with exposed Melon Folder Exclusion API not working correctly for Plugins
+19. Fixed an issue with Melon Subfolder Parent Context checks using an incorrect ScanType
+20. Implemented MelonInfoAttribute.SystemType Validation to prevent infinite loop during Melon Instantiation
+21. Fixed an issue with Infinite Loops from RottenMelon Instantiation calling MelonAssembly.LoadMelonAssembly
+22. Updated Cpp2IL to 2022.1.0-pre-release.21   (Credits to [IkariDevGIT](https://github.com/IkariDevGIT) :D)
+23. Implemented Il2CppInterop GetFieldDefaultValue Fix to allow custom signatures to be added to Il2CppInterop's Class::GetFieldDefaultValue Hook
+24. Allowed exclamation marks in namespaces/types   (Credits to [Emik03](https://github.com/Emik03) :D)
+25. Updated Tomlet to 6.2.0
+26. Updated Pastel to 7.0.1
+27. Updated AssetRipper.Primitives to 3.2.0
+28. Updated Il2CppInterop to 1.5.1
+29. Fixed an issue with Melon Subfolder toggle being inverted
+30. Fixed an issue with Il2CppAssemblyGenerator and File Detection Failures
+31. Fixed an issue with Assembly Verifier throwing an error when loading SharpDX
+32. Fixed an issue with MelonCoroutines attempting to use the Support Module before it is loaded
+33. Fixed an issue with MelonCoroutines started from OnApplicationStart running before other MelonCoroutines in the queue
+34. Fixed an issue with Il2CppInterop's GenericMethod::GetMethod Hook causing crashes on some Unity Versions
+35. Fixed an issue with AsmResolver's Utf8String.Concat using the wrong Length variable for byte array allocation
+36. Fixed an issue with Il2CppInterop's MethodRewriteContext.UnmangleMethodNameWithSignature not fully validating strings before passing them to Utf8String.Concat
+37. Fixed an issue with Mono Initialization not rethrowing exceptions to logging in some rare cases
+38. Implemented experimental MonoBleedingEdge Environment Patches behind Loader config option (Default is OFF)
+39. Fixed an issue with Harmony Auto-Patching for Plugins and Mods not gracefully failing
+40. Implemented Harmony TryPatchAll Extension to MelonUtils
+41. Rewrote Il2Cpp Scene Handling to Patch Internal_SceneLoaded and Internal_SceneUnloaded
+42. Fixed an issue with Windows Bootstrap not being compilable on Linux   (Credits to [Windows10CE](https://github.com/Windows10CE) :D)
+43. Fixed an issue with Compilation Runtime Identifier being overridden by Compiling Operation System
+44. Fixed an issue with MelonLogger.MsgPastel not working as intended   (Credits to [HAHOOS](https://github.com/HAHOOS) :D)
+45. Fixed an issue with Bootstrap's Runtime Symbol Redirect causing weird Span Marshal crashing
+46. Rewrote Bootstrap PLTHooks to utilize NativeHook overrides
+47. Reworked Bootstrap NativeFunc to avoid infinite looping resolves
+48. Improved Handling of Compatibility Layers and Unity Version Parsing
+49. Fixed an issue with Command-Line Parsing sometimes failing   (Credits to [official-notfishvr](https://github.com/official-notfishvr) :D)
+50. Adjusted DotNet handling to initialize more reliably
+51. Implemented DotNet HostFXR Path Override config and launch options --melonloader.hostfxr
+52. Fixed an issue with Logging not validating Section   (Credits to [MrModification](https://github.com/MrModification) :D)
+53. Updated AssetTools.Net to 3.0.4   (Credits to [dommrogers](https://github.com/dommrogers) :D)
+54. Fixed Il2CppInterop RunFinalizer sometimes failing on certain Unity versions   (Credits to [Atmudia](https://github.com/Atmudia) :D)
+55. Fixed compilation issues with MelonStartScreen   (Credits to [official-notfishvr](https://github.com/official-notfishvr) :D)
+56. Fixed an issue with Wine console not resetting the colors after message output   (Credits to [bnfour](https://github.com/bnfour) :D)
+57. Removed broken InstancePatchFix patches   (Credits to [RaptorRush135](https://github.com/RaptorRush135) :D)
+
+---
+
+### v0.7.1
+
+1. Added Warning Text When Classdata.Tpk is Outdated   (Credits to [data-bomb](https://github.com/data-bomb) :D)
+2. Implemented a mono debug server feature   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+3. Reworked the solution configs to allow building x86 and x64 on Windows   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+4. Adjusted the workflow to work with the new solution configs   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+5. Added Directory.Build.Props in solution items and removed a non-existent file   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+6. Implemented a workaround for the old mono "fixed" with string issue   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+7. Replaced AssetRipper.VersionUtilities by Asset AssetRipper.Primitives   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+8. Fixed an issue with NetStandardPatches assemblies not loading even on old mono   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+9. Changed ``System.Configuration.dll`` to not be a reference assembly   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+10. Fixed an incorrect config default in the [README](https://github.com/LavaGang/MelonLoader/blob/master/README.md)   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+11. Changed MelonLogger to just use marshalling to pass strings   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+12. Fixed SystemTypeFromIl2CppType patch   (Credits to [slxdy](https://github.com/slxdy) :D)
+13. Added "ExcludeAssets" runtime to AssetRipper.Primitives   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+14. Attempt to find another stream object for streamwriter if it has been stripped   (Credits to [DaxxTrias](https://github.com/DaxxTrias) :D)
+15. Removed System.Drawing as a dependency   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+16. Fixed an issue with an incorrect set domain config file and missing mono_parse_config call   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+17. Correctly obtain the bootstrap handle in the linux entrypoint   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+18. Implemented a hook to mono_image_open_from_data_with_name to redirect assemblies if overriden   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+19. Offloaded the Core.Start entrypoint for Mono to the managed side   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+20. Rewrote the linux bootstrap entrypoint method   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+21. Improved the stability of the FileSystemWatcher   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+22. Removed "manifest.json" Requirement for Recursive Melon Subfolder scanning
+23. Added PltHook to the project   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+24. Added utilities for Linux in LibcNative   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+25. Moved some Windows native stuff into its own class and add some utilities   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+26. Add a setting to opt into capturing player logs   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+27. Implemented hooks to prevent stdout / stderr to be closed while in use   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+28. Ensured we are always appending to the end of a log file or stream   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+29. Added a unity player logs InternalLogger   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+30. Null the std handles only if we don't want player logs on Windows   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+31. Implemented unity player logs capture when the setting is turned on   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+32. Changed Bootstrap to only use plt hooks as native detouring method   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+33. Fixed an issue with DebugMode setting being forced on debug builds   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+34. Made every mono projects use ppdb instead of embedded pdb   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+35. Added a custom post build task that converts ppdb to mdb to support net35 mono debugging   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+36. Added the XTermFix to prevent console driver throws on linux   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+37. Implemented a setting to capture harmony logs   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+38. Prevented the GC from collecting plt hooks delegates   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+39. Implemented MacOS bootstrap compilation   (Credits to [aldelaro5](https://github.com/aldelaro5) and [TrevTV](https://github.com/TrevTV) :D)
+40. Added OSX specific entry point using DYLD_INTERPOSE   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+41. Implemented LinkStandardCPlusPlusLibrary instead of linking with c++ directly   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+42. Added dobby for macos   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+43. Added plt hooks support for macos   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+44. Added some needed libc calls for macos   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+45. Integrated the new osx entrypoint and refactor everything in common with linux   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+46. Adjusted some bootstrapping logic for macos   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+47. Added a check in-case the xtermfix does not apply   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+48. Added a macos specific fix for the Process.Modules api   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+49. Added a NativeLibrary fix for macos so il2cppinterop can find ``GameAssembly.dylib``   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+50. Disabled the GetTypeInfoFromTypeDefinitionIndexHook on macos due to instabilities caused by inlining   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+51. Reordered and applied the new fixes on startup   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+52. Fixed several pathing issues on macos   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+53. Adjusted the linux player logs mirroring to work on macos   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+54. Implemented a ``chmod+x`` on Cpp2IL before usage on macos   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+55. Help il2cppinterop to locate GameAssembly on macos with a native dll resolver   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+56. Fixed broken platform detection for macos on CoreCLR   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+57. Added macOS builds to the GitHub Workflow   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+58. Made the launch_debugger option wait for a debugger on non Windows platforms   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+59. Redesigned the resolver and split it into a Search and Resolve part   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+60. Simplified the directory scanning and revised the default ordering   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+61. Fixed an issue with attempting to preprocess assemblies which aren't melon in the plugins and mods folder   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+62. Fixed an issue where the incorrect path would be sent to ``ImageOpenFromDataWithName``   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+63. Changed some classes to use file scoped namespaces   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+64. Reimplemented Support Module Component Registration
+65. Changed the TFM of the mdb task to standard 2.0   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+66. Fixed an issue with attempting to modify LD_LIBRARY_PATH if no value was set   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+67. Fixed SetAsLastSibling Invoking for Support Module Component Registration
+68. Fixed MelonModule Deletion Conflict
+69. Changed Support Module Component SiblingFix to use a Delegate on Mono Games
+70. Added WindowsUnhandledQuit fix   (Credits to [HAHOOS](https://github.com/HAHOOS) :D)
+71. Updated AsmResolver to 6.0.0-beta.3
+72. Updated Il2CppInterop to 1.5.0-ci.625
+73. Separated several Il2CppInterop fixes
+74. Removed broken Il2CppInterop fixes
+75. Fixed an issue with Il2CppInteropMacFix and Il2CppInteropExceptionLog using an incorrect type to get their Patch methods
+76. Suppressed a nullability warning in ColorRGB   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+77. Moved the Mono specific entrypoint to its own class   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+78. Fixed some CLI parsing arguments   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+79. Split the symbols redirects to their runtime handlers   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+80. Fixed an issue with preventing console window on Windows if running under wine   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+81. Simplified getting the base dir on MacOS   (Credits to [aldelaro5](https://github.com/aldelaro5) :D)
+82. Reimplemented Tilde Exception for Melon Recursive Folder Scanning
+83. Minor Improvements to SearchDirectoryManager Logging
+
+---
+
+### v0.7.0
+
+1. Updated Unity Dependencies Source to use the [New Automated Repository](https://github.com/LavaGang/MelonLoader.UnityDependencies)   (Credits to [slxdy](https://github.com/slxdy) :D)
+2. Fixed an issue with MelonProxy not using Executable Path for Base Directory
+3. Reworked Bootstrap and Proxy to use NAOT Compilation   (Credits to [slxdy](https://github.com/slxdy) :D)
+4. Fixed an issue with the Il2CppAssemblyGenerator ignoring the --melonloader.agfregenerate launch option
+5. Fixed an issue with Loading Plugins from MelonFolders that exist in the Mods folder too Early
+6. Fixed an issue with Il2CppAssemblyGenerator using Incorrect Module Pathing to Load
+7. Fixed an issue with Extended Folder Scanning not running without strict definition of Folder Names
+8. Updated Cpp2IL to 2022.1.0-pre-release.19
+9. Reimplemented Cpp2IL StrippedCodeRegSupport Module
+10. Fixed an issue with .NET Bundle Extraction attempting to extract to a folder of the same name as the executable
+11. Fixed an issue with Compatibility Layers not loading from Base Directory
+12. Updated Il2CppInterop to 1.4.6-ci.585
+13. Updated System.Configuration.ConfigurationManager, System.Drawing.Common, and System.Security.Permissions to 9.0.0
+14. Revert de-duplication to fix decoding by type hint broken in TinyJSON   (Credits to [No3371](https://github.com/No3371) :D)
+15. Implemented Loader Config system   (Credits to [slxdy](https://github.com/slxdy) :D)
+16. Changed Console Encoding to UTF8   (Credits to [slxdy](https://github.com/slxdy) :D)
+17. Fixed an issue with AsmResolver not being able to read files correctly   (Credits to [Atmudia](https://github.com/Atmudia) :D)
+18. Made all Obsolete Members into Errors   (Credits to [slxdy](https://github.com/slxdy) :D)
+19. Moved SharpZipLib to BackwardsCompatibility   (Credits to [slxdy](https://github.com/slxdy) :D)
+20. Moved TinyJSON to BackwardsCompatibility   (Credits to [slxdy](https://github.com/slxdy) :D)
+21. Improved Mono Library Initialization
+22. Reworked Bootstrap Proxy Exports to allow Loading Original from Local Copy
+23. Implemented Pre-Scan of Melon Folders to fix Load Order
+24. Updated missing deps for NetStandardPatches   (Credits to [slxdy](https://github.com/slxdy) :D)
 
 ---
 

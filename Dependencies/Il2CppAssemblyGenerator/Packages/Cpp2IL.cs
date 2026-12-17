@@ -16,21 +16,26 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
 		
         internal Cpp2IL()
         {
-            Version = MelonLaunchOptions.Il2CppAssemblyGenerator.ForceVersion_Dumper;
+            Version = LoaderConfig.Current.UnityEngine.ForceIl2CppDumperVersion;
 #if !DEBUG
             if (string.IsNullOrEmpty(Version) || Version.Equals("0.0.0.0"))
-                Version = RemoteAPI.Info.ForceDumperVersion;
+                Version = RemoteAPI.GetRemoteOrCachedValue(
+                    RemoteAPI.Info.ForceDumperVersion,
+                    Config.Values.DumperVersion);
 #endif
             if (string.IsNullOrEmpty(Version) || Version.Equals("0.0.0.0"))
-                Version = $"2022.1.0-pre-release.18";
+                Version = $"2022.1.0-pre-release.21";
             VersionSem = SemVersion.Parse(Version);
 
             Name = nameof(Cpp2IL);
-            string filename = $"{Name}.exe";
+            
+            var filename = Name;
+#if WINDOWS
+            filename += ".exe";
+#endif
 
             BaseFolder = Path.Combine(Core.BasePath, Name);
-            if (!Directory.Exists(BaseFolder))
-                Directory.CreateDirectory(BaseFolder);
+            Directory.CreateDirectory(BaseFolder);
 
             FilePath =
                 ExeFilePath =
@@ -39,24 +44,53 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
 
             OutputFolder = Path.Combine(BaseFolder, "cpp2il_out");
 
-            URL = $"https://github.com/SamboyCoding/{Name}/releases/download/{Version}/{Name}-{Version}-{ReleaseName}.exe";
+            URL = $"https://github.com/SamboyCoding/{Name}/releases/download/{Version}/{Name}-{Version}-{ReleaseName}";
+#if WINDOWS
+            URL += ".exe";
+#endif
         }
 
-        internal override bool ShouldSetup() 
-            => string.IsNullOrEmpty(Config.Values.DumperVersion) 
-            || !Config.Values.DumperVersion.Equals(Version);
+        internal override bool ShouldSetup()
+        {
+            if (!File.Exists(ExeFilePath))
+                return true;
 
-        internal override void Cleanup() { }
+            return string.IsNullOrEmpty(Config.Values.DumperVersion)
+                || !Config.Values.DumperVersion.Equals(Version);
+        }
 
         internal override void Save()
             => Save(ref Config.Values.DumperVersion);
+
+#if OSX
+        internal override bool OnProcess()
+        {
+            bool processed = base.OnProcess();
+            if (!processed)
+                return false;
+
+            var process = Process.Start("chmod", $"+x \"{FilePath}\"");
+            process?.WaitForExit();
+            if (process?.ExitCode != 0)
+            {
+                Core.Logger.Error($"Failed to set the needed permissions on Cpp2IL, please run the following command " +
+                                  $"and try again: chmod +x {FilePath}");
+                return false;
+            }
+            return true;
+        }
+#endif
 
         internal override bool Execute()
             => Execute([
                 MelonDebug.IsEnabled() ? "--verbose" : string.Empty,
 
                 "--game-path",
+#if OSX
+                "\"" + MelonUtils.GetPathAncestor(Core.GameAssemblyPath, 3) + "\"",
+#else
                 "\"" + Path.GetDirectoryName(Core.GameAssemblyPath) + "\"",
+#endif
 
                 "--exe-name",
                 "\"" + Process.GetCurrentProcess().ProcessName + "\"",
@@ -67,14 +101,13 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
                 "--use-processor",
                 "attributeanalyzer",
                 "attributeinjector",
-                MelonLaunchOptions.Cpp2IL.CallAnalyzer ? "callanalyzer" : string.Empty,
-                MelonLaunchOptions.Cpp2IL.NativeMethodDetector ? "nativemethoddetector" : string.Empty,
+                LoaderConfig.Current.UnityEngine.EnableCpp2ILCallAnalyzer ? "callanalyzer" : string.Empty,
+                LoaderConfig.Current.UnityEngine.EnableCpp2ILNativeMethodDetector ? "nativemethoddetector" : string.Empty,
                 //"deobfmap",
                 //"stablenamer",
 
             ], false, new Dictionary<string, string>() {
                 {"NO_COLOR", "1"},
-                {"DOTNET_BUNDLE_EXTRACT_BASE_DIR", BaseFolder }
             });
     }
 }

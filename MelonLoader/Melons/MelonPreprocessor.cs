@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
+using MelonLoader.Logging;
 using Mono.Cecil;
+using MonoMod.Utils;
 
 namespace MelonLoader.Melons
 {
@@ -14,9 +15,9 @@ namespace MelonLoader.Melons
             ref List<MelonAssembly> melonAssemblies)
         {
             // Find All Assemblies
-            Dictionary<string, (Version, string)> foundAssemblies = new();
+            Dictionary<string, LemonTuple<Version, string>> foundAssemblies = new();
             foreach (string path in directoryPaths)
-                PreprocessFolder(path, isMelon, ref foundAssemblies);
+                PreprocessFolder(path, ref foundAssemblies, isMelon);
 
             // Load from File Paths
             foreach (var foundFile in foundAssemblies)
@@ -25,7 +26,7 @@ namespace MelonLoader.Melons
                 if (!hasWroteLine)
                 {
                     hasWroteLine = true;
-                    MelonLogger.WriteLine(Color.Magenta);
+                    MelonLogger.WriteLine(ColorARGB.Magenta);
                 }
 
                 // Load Assembly
@@ -40,8 +41,8 @@ namespace MelonLoader.Melons
         }
 
         private static void PreprocessFolder(string path,
-            bool isMelon,
-            ref Dictionary<string, (Version, string)> foundAssemblies)
+            ref Dictionary<string, LemonTuple<Version, string>> foundAssemblies,
+            bool isMelon)
         {
             // Validate Path
             if (!Directory.Exists(path))
@@ -59,6 +60,11 @@ namespace MelonLoader.Melons
                 AssemblyDefinition asmDef = LoadDefinition(f);
                 if (asmDef == null)
                     continue;
+                if (isMelon && !asmDef.HasCustomAttribute(typeof(MelonInfoAttribute).FullName))
+				{
+					asmDef.Dispose();
+                    continue;
+				}
 
                 // Pull Name and Version from AssemblyDefinitionName
                 string name = $"{asmDef.Name.Name}";
@@ -68,12 +74,12 @@ namespace MelonLoader.Melons
                 asmDef.Dispose();
 
                 // Check for Existing Version
-                if (foundAssemblies.TryGetValue(name, out (Version, string) existingVersion)
+                if (foundAssemblies.TryGetValue(name, out LemonTuple<Version, string> existingVersion)
                     && (existingVersion.Item1 >= version))
                     continue;
 
                 // Add File to List
-                foundAssemblies[name] = (version, f);
+                foundAssemblies[name] = new(version, f);
             }
         }
 

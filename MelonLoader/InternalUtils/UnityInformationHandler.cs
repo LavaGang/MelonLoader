@@ -7,9 +7,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using AssetsTools.NET;
 using AssetsTools.NET.Extra;
-using System.Drawing;
+using MelonLoader.Logging;
 using MelonLoader.Utils;
-using UnityVersion = AssetRipper.VersionUtilities.UnityVersion;
+using UnityVersion = AssetRipper.Primitives.UnityVersion;
 
 namespace MelonLoader.InternalUtils
 {
@@ -31,8 +31,7 @@ namespace MelonLoader.InternalUtils
             }
             catch (Exception ex)
             {
-                if (MelonDebug.IsEnabled())
-                    MelonLogger.Error(ex);
+                MelonDebug.Error(ex.ToString());
                 returnval = UnityVersion.MinVersion;
             }
             return returnval;
@@ -42,12 +41,19 @@ namespace MelonLoader.InternalUtils
         {
             string gameDataPath = MelonEnvironment.UnityGameDataDirectory;
 
-            if (!string.IsNullOrEmpty(MelonLaunchOptions.Core.UnityVersion))
-                EngineVersion = TryParse(MelonLaunchOptions.Core.UnityVersion);
+            if (!string.IsNullOrEmpty(LoaderConfig.Current.UnityEngine.VersionOverride))
+                EngineVersion = TryParse(LoaderConfig.Current.UnityEngine.VersionOverride);
 
-            AssetsManager assetsManager = new AssetsManager();
-            ReadGameInfo(assetsManager, gameDataPath);
-            assetsManager.UnloadAll();
+            try
+            {
+                AssetsManager assetsManager = new AssetsManager();
+                ReadGameInfo(assetsManager, gameDataPath);
+                assetsManager.UnloadAll();
+            }
+            catch (Exception ex)
+            {
+                MelonDebug.Error(ex.ToString());
+            }
 
             if (string.IsNullOrEmpty(GameDeveloper)
                 || string.IsNullOrEmpty(GameName))
@@ -63,12 +69,12 @@ namespace MelonLoader.InternalUtils
             if (string.IsNullOrEmpty(GameVersion))
                 GameVersion = DefaultInfo;
 
-            MelonLogger.WriteLine(Color.Magenta);
+            MelonLogger.WriteLine(ColorARGB.Magenta);
             MelonLogger.Msg($"Game Name: {GameName}");
             MelonLogger.Msg($"Game Developer: {GameDeveloper}");
             MelonLogger.Msg($"Unity Version: {EngineVersion}");
             MelonLogger.Msg($"Game Version: {GameVersion}");
-            MelonLogger.WriteLine(Color.Magenta);
+            MelonLogger.WriteLine(ColorARGB.Magenta);
             MelonLogger.WriteSpacer();
         }
 
@@ -122,12 +128,15 @@ namespace MelonLoader.InternalUtils
                         if (productName != null)
                             GameName = productName.AsString;
                     }
+                    else
+                    {
+                        MelonLogger.Warning("Unable to find PlayerSettings in globalgamemanagers. Possible out-dated classdata.tpk present. Using fallback method.");
+                    }
                 }
             }
             catch(Exception ex)
             {
-                if (MelonDebug.IsEnabled())
-                    MelonLogger.Error(ex);
+                MelonDebug.Error(ex.ToString());
             }
             if (instance != null)
                 instance.file.Close();
@@ -154,19 +163,20 @@ namespace MelonLoader.InternalUtils
             }
             catch (Exception ex)
             {
-                if (MelonDebug.IsEnabled())
-                    MelonLogger.Error(ex);
+                MelonDebug.Error(ex.ToString());
             }
         }
 
         private static UnityVersion ReadVersionFallback(string gameDataPath)
         {
-            string unityPlayerPath = MelonEnvironment.UnityPlayerPath;
-            if (!File.Exists(unityPlayerPath))
-                unityPlayerPath = MelonEnvironment.GameExecutablePath;
-
             if (Environment.OSVersion.Platform == PlatformID.Win32NT)
             {
+                string unityPlayerPath = MelonEnvironment.UnityPlayerPath;
+            
+                if (string.IsNullOrEmpty(unityPlayerPath) 
+                    || !File.Exists(unityPlayerPath))
+                    unityPlayerPath = MelonEnvironment.GameExecutablePath;
+                
                 var unityVer = FileVersionInfo.GetVersionInfo(unityPlayerPath);
                 return TryParse(unityVer.FileVersion);
             }
@@ -179,8 +189,7 @@ namespace MelonLoader.InternalUtils
             }
             catch (Exception ex)
             {
-                if (MelonDebug.IsEnabled())
-                    MelonLogger.Error(ex);
+                MelonDebug.Error(ex.ToString());
             }
 
             try
@@ -191,8 +200,7 @@ namespace MelonLoader.InternalUtils
             }
             catch (Exception ex)
             {
-                if (MelonDebug.IsEnabled())
-                    MelonLogger.Error(ex);
+                MelonDebug.Error(ex.ToString());
             }
 
             return UnityVersion.MinVersion;

@@ -14,7 +14,7 @@ namespace MelonLoader
 
         internal Type[] Interfaces;
         internal bool GetInterfacesFromType;
-
+        
         public RegisterTypeInIl2CppWithInterfaces()
         {
             GetInterfacesFromType = true;
@@ -36,6 +36,22 @@ namespace MelonLoader
             LogSuccess = logSuccess;
             Interfaces = interfaces;
         }
+        
+        public static bool TryRegisterAssembly(Assembly asm, 
+            out string errorMsg)
+        {
+            errorMsg = string.Empty;
+            try
+            {
+                RegisterAssembly(asm);
+                return true;
+            }
+            catch (Exception e)
+            {
+                errorMsg = e.ToString();
+            }
+            return false;
+        }
 
         public static void RegisterAssembly(Assembly asm)
         {
@@ -47,7 +63,26 @@ namespace MelonLoader
                 registrationQueue.Add(asm);
                 return;
             }
+            
+            ProcessAssembly(asm);
+        }
 
+        internal static void SetReady()
+        {
+            ready = true;
+
+            if (registrationQueue == null)
+                return;
+
+            foreach (var asm in registrationQueue)
+                if (!TryRegisterAssembly(asm, out string errorMsg))
+                    MelonLogger.Error($"{errorMsg}");
+
+            registrationQueue = null;
+        }
+        
+        private static void ProcessAssembly(Assembly asm)
+        {
             IEnumerable<Type> typeTbl = asm.GetValidTypes();
             if ((typeTbl == null) || (typeTbl.Count() <= 0))
                 return;
@@ -66,23 +101,13 @@ namespace MelonLoader
                     ? type.GetInterfaces()
                     : att.Interfaces;
 
+                bool shouldLogSuccess = MelonDebug.IsEnabled()
+                                        || att.LogSuccess;
+                
                 InteropSupport.RegisterTypeInIl2CppDomainWithInterfaces(type,
-                    interfaceArr, 
-                    att.LogSuccess);
+                    interfaceArr,
+                    shouldLogSuccess);
             }
-        }
-
-        internal static void SetReady()
-        {
-            ready = true;
-
-            if (registrationQueue == null)
-                return;
-
-            foreach (var asm in registrationQueue)
-                RegisterAssembly(asm);
-
-            registrationQueue = null;
         }
     }
 }
