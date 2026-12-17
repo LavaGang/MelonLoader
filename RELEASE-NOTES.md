@@ -40,7 +40,7 @@
 * Fixed an issue with Unity on Windows calling CloseHandle on Thread Cleanup resulting in crashes
 * Fixed an issue with MelonPreferences mapping crashing on Il2Cpp when RectInt is stripped
 - Changed default proxy on Windows from ``version.dll`` to ``winhttp.dll``
-  - Wine and Steam Proton users will have to update their launch arguments if upgrading from previous versions
+  - Wine and Steam Proton users may have to update their launch arguments if upgrading from previous versions
 
 ## Contributors:
 * [ds5678](<https://github.com/ds5678>) made a contribution in [#1167](<https://github.com/LavaGang/MelonLoader/pull/1167>)
