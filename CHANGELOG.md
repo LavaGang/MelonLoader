@@ -56,33 +56,36 @@
 9. Implemented support for Windows and Linux on Arm64
 10. Implemented additional signatures to Il2CppInterop's Class::GetFieldDefaultValue Hook
 11. Implemented support for Nightly Cpp2IL builds when running under Arm64
-12. Improved RemoteAPI outage handling to report one warning instead of an error per host and retain cached Il2Cpp generation settings   (Credits to [batmanwarrior](https://github.com/batmanwarrior))
-13. Fixed a race condition issue with the load order of Bootstrap/Proxy and UnityPlayer
-14. Fixed an issue with stale Cpp2IL output being reused for assembly generation   (Credits to [ifBars](https://github.com/ifBars))
-15. Fixed an issue with Logging sometimes deleting the newest log instead of the oldest in rotation   (Credits to [JesseWV](https://github.com/JesseWV))
-16. Fixed an issue with Melon Callback Registry not failing gracefully   (Credits to [ObjectInSpace](https://github.com/ObjectInSpace))
-17. Fixed an issue with MacOS using the wrong NativeLibrary Load method resulting in unhandled exceptions
-18. Fixed an issue with .NET 6 Portable Tar Extraction throwing an End of File exception
-19. Fixed an issue with RegisterTypeInIl2Cpp and RegisterTypeInIl2CppWithInterfaces attributes not gracefully failing when exceptions are thrown
-20. Fixed an issue with MacOS host arguments not being read correctly   (Credits to [johanntan](https://github.com/johanntan))
-21. Fixed an issue with MacOS not discovering the Unity app bundle correctly   (Credits to [johanntan](https://github.com/johanntan))
-22. Fixed an issue with plthook on MacOS not applying chained-fixup correctly   (Credits to [johanntan](https://github.com/johanntan))
-23. Fixed an issue with plthook application being used earlier than logging initialization resulting in lost error logs
-24. Fixed an issue with MelonEnvironment using an incorrect path for UnityPlayer and GameAssembly
-25. Fixed an issue with Arm64 MonoMod Detours weren't being used on MacOS   (Credits to [jweivy](https://github.com/jweivy))
-26. Fixed an issue with MacOS module memory size overrunning the last mapped page   (Credits to [Ketlark](https://github.com/Ketlark))
-27. Fixed an issue with Assembly Generator passing inherited DYLD_INSERT_LIBRARIES to child processes   (Credits to [jweivy](https://github.com/jweivy) & [Ketlark](https://github.com/Ketlark))
-28. Fixed an issue with ClrMD detour sanity check breaking under MacOS   (Credits to [Ketlark](https://github.com/Ketlark))
-29. Fixed an issue with plthook not allowing Non-ASCII path characters on Windows   (Credits to [yutho-o](https://github.com/yutho-o))
-30. Fixed an issue with Assembly Resolver not pointing Il2CppSystem.Private.CoreLib to Il2Cppmscorlib for fallback
-31. Fixed an issue with Il2CppInterop XRef Cache was being used under Arm64
-32. Fixed an issue with Il2Cpp ICall Injector having the used detour picked up by garbage collection
-33. Fixed an issue with MelonPreferences using Entry Name as Category Name
-34. Fixed an issue with Bootstrap FileDownload not allowing No Content Length in Header
-35. Fixed an issue with should_save not being checked in MelonLogger.Msg   (Credits to [armadavalor](https://github.com/armadavalor))
-36. Fixed an issue with skipStackTrace not being checked in MelonPreferences.CreateCategory   (Credits to [Jiritsuteki](https://github.com/Jiritsuteki))
-37. Fixed an issue with Il2CppInterop Class::GetFieldDefaultValue Hook on newer Unity 6000.x builds
-38. Implemented automatic use of Nightly Cpp2IL builds for games with Il2Cpp metadata newer than the pinned Cpp2IL release supports (Unity 6000.5+, metadata v107+)   (Credits to [Flln1215](https://github.com/Flln1215))
+12. Implemented automatic use of Nightly Cpp2IL builds for games with Il2Cpp metadata newer than the pinned Cpp2IL release supports   (Credits to [Flln1215](https://github.com/Flln1215))
+13. Improved RemoteAPI outage handling to report one warning instead of an error per host and retain cached Il2Cpp generation settings   (Credits to [batmanwarrior](https://github.com/batmanwarrior))
+14. Fixed a race condition issue with the load order of Bootstrap/Proxy and UnityPlayer
+15. Fixed an issue with stale Cpp2IL output being reused for assembly generation   (Credits to [ifBars](https://github.com/ifBars))
+16. Fixed an issue with Logging sometimes deleting the newest log instead of the oldest in rotation   (Credits to [JesseWV](https://github.com/JesseWV))
+17. Fixed an issue with Melon Callback Registry not failing gracefully   (Credits to [ObjectInSpace](https://github.com/ObjectInSpace))
+18. Fixed an issue with MacOS using the wrong NativeLibrary Load method resulting in unhandled exceptions
+19. Fixed an issue with .NET 6 Portable Tar Extraction throwing an End of File exception
+20. Fixed an issue with RegisterTypeInIl2Cpp and RegisterTypeInIl2CppWithInterfaces attributes not gracefully failing when exceptions are thrown
+21. Fixed an issue with MacOS host arguments not being read correctly   (Credits to [johanntan](https://github.com/johanntan))
+22. Fixed an issue with MacOS not discovering the Unity app bundle correctly   (Credits to [johanntan](https://github.com/johanntan))
+23. Fixed an issue with plthook on MacOS not applying chained-fixup correctly   (Credits to [johanntan](https://github.com/johanntan))
+24. Fixed an issue with plthook application being used earlier than logging initialization resulting in lost error logs
+25. Fixed an issue with MelonEnvironment using an incorrect path for UnityPlayer and GameAssembly
+26. Fixed an issue with Arm64 MonoMod Detours weren't being used on MacOS   (Credits to [jweivy](https://github.com/jweivy))
+27. Fixed an issue with MacOS module memory size overrunning the last mapped page   (Credits to [Ketlark](https://github.com/Ketlark))
+28. Fixed an issue with Assembly Generator passing inherited DYLD_INSERT_LIBRARIES to child processes   (Credits to [jweivy](https://github.com/jweivy) & [Ketlark](https://github.com/Ketlark))
+29. Fixed an issue with ClrMD detour sanity check breaking under MacOS   (Credits to [Ketlark](https://github.com/Ketlark))
+30. Fixed an issue with plthook not allowing Non-ASCII path characters on Windows   (Credits to [yutho-o](https://github.com/yutho-o))
+31. Fixed an issue with Assembly Resolver not pointing Il2CppSystem.Private.CoreLib to Il2Cppmscorlib for fallback
+32. Fixed an issue with Il2CppInterop XRef Cache was being used under Arm64
+33. Fixed an issue with Il2Cpp ICall Injector having the used detour picked up by garbage collection
+34. Fixed an issue with MelonPreferences using Entry Name as Category Name
+35. Fixed an issue with Bootstrap FileDownload not allowing No Content Length in Header
+36. Fixed an issue with should_save not being checked in MelonLogger.Msg   (Credits to [armadavalor](https://github.com/armadavalor))
+37. Fixed an issue with skipStackTrace not being checked in MelonPreferences.CreateCategory   (Credits to [Jiritsuteki](https://github.com/Jiritsuteki))
+38. Fixed an issue with Il2CppInterop Class::GetFieldDefaultValue Hook on newer Unity 6000.x builds
+39. Fixed an issue with Cpp2IL waiting for input after fatal errors   (Credits to [glockyco](https://github.com/glockyco))
+40. Fixed an issue with Unity on Windows calling CloseHandle on Thread Cleanup resulting in crashes   (Credits to [Faecous](https://github.com/Faecous))
+41. Fixed an issue with MelonPreferences mapping crashing on Il2Cpp when RectInt is stripped   (Credits to [zedja123](https://github.com/zedja123))
 
 ---
 

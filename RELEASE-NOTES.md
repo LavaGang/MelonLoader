@@ -9,6 +9,7 @@
 * Implemented support for Windows and Linux on Arm64
 * Implemented additional signatures to Il2CppInterop's Class::GetFieldDefaultValue Hook
 * Implemented support for Nightly Cpp2IL builds when running under Arm64
+* Implemented automatic use of Nightly Cpp2IL builds for games with Il2Cpp metadata newer than the pinned Cpp2IL release supports
 * Improved RemoteAPI outage handling to report one warning instead of an error per host and retain cached Il2Cpp generation settings
 * Fixed a race condition issue with the load order of Bootstrap/Proxy and UnityPlayer
 * Fixed an issue with stale Cpp2IL output being reused for assembly generation
@@ -35,10 +36,11 @@
 * Fixed an issue with should_save not being checked in MelonLogger.Msg
 * Fixed an issue with skipStackTrace not being checked in MelonPreferences.CreateCategory
 * Fixed an issue with Il2CppInterop Class::GetFieldDefaultValue Hook on newer Unity 6000.x builds
+* Fixed an issue with Cpp2IL waiting for input after fatal errors
+* Fixed an issue with Unity on Windows calling CloseHandle on Thread Cleanup resulting in crashes
+* Fixed an issue with MelonPreferences mapping crashing on Il2Cpp when RectInt is stripped
 * Changed default proxy on Windows from ``version.dll`` to ``winhttp.dll``
  - Wine and Steam Proton users will have to update their launch arguments if upgrading from previous versions
-
-
 
 ## Contributors:
 * [ds5678](<https://github.com/ds5678>) made a contribution in [#1167](<https://github.com/LavaGang/MelonLoader/pull/1167>)
@@ -53,6 +55,9 @@
 * [yutho-o](<https://github.com/yutho-o>) made a contribution in [#1226](<https://github.com/LavaGang/MelonLoader/pull/1226>)
 * [armadavalor](<https://github.com/armadavalor>) made a contribution in [#1235](<https://github.com/LavaGang/MelonLoader/pull/1235>)
 * [Jiritsuteki](<https://github.com/Jiritsuteki>) made a contribution in [#1240](<https://github.com/LavaGang/MelonLoader/pull/1240>)
-
+* [glockyco](<https://github.com/glockyco>) made a contribution in [#1245](<https://github.com/LavaGang/MelonLoader/pull/1245>)
+* [Flln1215](<https://github.com/Flln1215>) made a contribution in [#1247](<https://github.com/LavaGang/MelonLoader/pull/1247>)
+* [Faecous](<https://github.com/Faecous>) made a contribution in [#1248](<https://github.com/LavaGang/MelonLoader/pull/1248>)
+* [zedja123](<https://github.com/zedja123>) made a contribution in [#1249](<https://github.com/LavaGang/MelonLoader/pull/1249>)
 
 **Full Changelog**: [CHANGELOG.md](<https://github.com/LavaGang/MelonLoader/blob/master/CHANGELOG.md>) | [v0.7.3...v0.7.4](<https://github.com/LavaGang/MelonLoader/compare/v0.7.3...v0.7.4>)
