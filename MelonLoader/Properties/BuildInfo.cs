@@ -1,4 +1,5 @@
 ﻿using Semver;
+using System;
 
 namespace MelonLoader.Properties
 {
@@ -14,7 +15,7 @@ namespace MelonLoader.Properties
 
         static BuildInfo()
         {
-            var version = typeof(BuildInfo).Assembly.GetName().Version!;
+            var version = new Version(2, 2, 0);
             VersionNumber = new(version.Major, version.Minor, version.Build, ((version.Revision == 0)
                 ? ""
                 : ("ci." + version.Revision.ToString())));
