@@ -32,7 +32,7 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
 #endif
             {
                 var gameExePath = MelonEnvironment.GameExecutablePath;
-                var unstripDirectory = ""; // Todo: supply unstripped assemblies
+                var unstripDirectory = Core.unitydependencies.Destination;
                 var success = BootstrapInterop.Library.Il2CppGenerate(gameExePath, gameExePath.Length, OutputFolder, OutputFolder.Length, unstripDirectory, unstripDirectory.Length);
                 if (success)
                 {
