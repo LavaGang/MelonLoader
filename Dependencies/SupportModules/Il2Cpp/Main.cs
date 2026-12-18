@@ -72,16 +72,6 @@ namespace MelonLoader.Support
             Interface.SetInteropSupportInterface(Interop);
             runtime.Start();
 
-            try
-            {
-                //Il2CppInitialize();
-            }
-            catch (Exception ex)
-            {
-                MelonLogger.Error($"Il2CppInterop Initialization Failed: {ex}");
-                return null;
-            }
-
             if (!LoaderConfig.Current.UnityEngine.DisableConsoleLogCleaner)
                 ConsoleCleaner();
 
@@ -209,9 +199,6 @@ namespace MelonLoader.Support
             }
             catch (Exception ex) { MelonLogger.Warning($"Console Cleaner Failed: {ex}"); }
         }
-
-        [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "Initialize")]
-        private static extern void Il2CppInitialize([UnsafeAccessorType("Il2CppInterop.Initialization.Il2CppInitialization, Il2CppInterop.Initialization")] object obj = null);
     }
 
     internal sealed class MelonDetourProvider : IDetourProvider

@@ -129,13 +129,7 @@ namespace MelonLoader
 #endif
 
 #if NET6_0_OR_GREATER
-
             Fixes.AsmResolver.AsmResolverUtf8StringConcatFix.Install();
-
-#if OSX
-            Fixes.Dotnet.NativeLibraryFix.Install();
-#endif
-
 #endif
 
             PatchShield.Install();
