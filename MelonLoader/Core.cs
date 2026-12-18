@@ -119,7 +119,6 @@ namespace MelonLoader
 
             Fixes.Dotnet.DotnetSimpleNameValidationFix.Install();
             Fixes.Dotnet.NativeLibraryFix.Install();
-            Fixes.Dotnet.DotnetModHandlerRedirectionFix.Install();
 #endif
 
             if (LoaderConfig.Current.Loader.ForcedInvariantCulture)
