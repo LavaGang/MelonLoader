@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace MelonLoader.Bootstrap.Utils;
 
-public static partial class Dobby
+public static unsafe partial class Dobby
 {
     [LibraryImport("*", EntryPoint = "DobbyHook")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
@@ -12,6 +12,21 @@ public static partial class Dobby
     [LibraryImport("*", EntryPoint = "DobbyDestroy")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial int Destroy(nint target);
+
+#if ANDROID
+    // Called DobbyCodePatch in newer Dobby builds; the x86 Dobby builds lack the near-branch toggles
+    [LibraryImport("*", EntryPoint = "CodePatch")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    private static partial int DobbyCodePatch(nint address, byte* buffer, uint size);
+
+    [LibraryImport("*", EntryPoint = "dobby_enable_near_branch_trampoline")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial void EnableNearBranch();
+
+    [LibraryImport("*", EntryPoint = "dobby_disable_near_branch_trampoline")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial void DisableNearBranch();
+#endif
 
     public static nint HookAttach(nint target, nint detour)
     {
@@ -31,4 +46,15 @@ public static partial class Dobby
             throw new AccessViolationException($"Could not destroy patch for target {target:X}");
         }
     }
+
+#if ANDROID
+    public static void CodePatch(nint address, byte* buffer, uint size)
+    {
+        var result = DobbyCodePatch(address, buffer, size);
+        if (result != 0)
+        {
+            throw new AccessViolationException($"Could not patch code at address {address:X}");
+        }
+    }
+#endif
 }

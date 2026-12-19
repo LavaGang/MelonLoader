@@ -321,6 +321,57 @@ internal static class Exports
         Dobby.HookDetach(*target);
     }
 
+#if ANDROID
+    // Used by NearHooks' DobbyBackend. These return Dobby's status: exceptions can't cross an UnmanagedCallersOnly boundary.
+    [UnmanagedCallersOnly(EntryPoint = "NearHookAttach")]
+    public static unsafe int NearHookAttach(nint target, nint replacement, nint* original)
+    {
+        try
+        {
+            *original = Dobby.HookAttach(target, replacement);
+            return 0;
+        }
+        catch
+        {
+            return -1;
+        }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "NearHookDetach")]
+    public static int NearHookDetach(nint target)
+    {
+        try
+        {
+            Dobby.HookDetach(target);
+            return 0;
+        }
+        catch
+        {
+            return -1;
+        }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "NearHookCodePatch")]
+    public static unsafe int NearHookCodePatch(nint address, byte* buffer, uint size)
+    {
+        try
+        {
+            Dobby.CodePatch(address, buffer, size);
+            return 0;
+        }
+        catch
+        {
+            return -1;
+        }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "NearHookEnableNearBranch")]
+    public static void NearHookEnableNearBranch() => Dobby.EnableNearBranch();
+
+    [UnmanagedCallersOnly(EntryPoint = "NearHookDisableNearBranch")]
+    public static void NearHookDisableNearBranch() => Dobby.DisableNearBranch();
+#endif
+
     [UnmanagedCallersOnly(EntryPoint = "LogMsg")]
     public static unsafe void LogMsg(ColorARGB* msgColor, char* msg, int msgLength, ColorARGB* sectionColor, char* section, int sectionLength, char* strippedMsg, int strippedMsgLength)
     {

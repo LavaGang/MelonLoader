@@ -4,6 +4,11 @@
         JNI_OnLoad;
         NativeHookAttach;
         NativeHookDetach;
+        NearHookAttach;
+        NearHookDetach;
+        NearHookCodePatch;
+        NearHookEnableNearBranch;
+        NearHookDisableNearBranch;
         LogMsg;
         LogError;
         LogMelonInfo;
