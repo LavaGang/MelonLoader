@@ -90,9 +90,7 @@ jobs:
       - name: Download MelonLoader Installer
         run: |
           curl -L https://github.com/LavaGang/MelonLoader.Installer/releases/latest/download/MelonLoader.Installer.exe -o compiled_release/MelonLoader.Installer.exe
-          curl -L https://github.com/LavaGang/MelonLoader.Installer/releases/latest/download/MelonLoader.Installer.arm64.exe -o compiled_release/MelonLoader.Installer.arm64.exe
           curl -L https://github.com/LavaGang/MelonLoader.Installer/releases/latest/download/MelonLoader.Installer.Linux -o compiled_release/MelonLoader.Installer.Linux
-          curl -L https://github.com/LavaGang/MelonLoader.Installer/releases/latest/download/MelonLoader.Installer.Linux.arm64 -o compiled_release/MelonLoader.Installer.Linux.arm64
           curl -L https://github.com/LavaGang/MelonLoader.Installer/releases/latest/download/MelonLoader.Installer.MacOS.dmg -o compiled_release/MelonLoader.Installer.MacOS.dmg
 
       - name: Create Release
@@ -111,7 +109,5 @@ jobs:
             compiled_release/MelonLoader.MacOS.x64.zip
             compiled_release/MelonLoader.MacOS.arm64.zip
             compiled_release/MelonLoader.Installer.exe
-            compiled_release/MelonLoader.Installer.arm64.exe
             compiled_release/MelonLoader.Installer.Linux
-            compiled_release/MelonLoader.Installer.Linux.arm64
             compiled_release/MelonLoader.Installer.MacOS.dmg
