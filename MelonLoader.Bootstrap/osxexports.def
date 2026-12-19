@@ -13,3 +13,4 @@ _GetLoaderConfig
 _MLRegisterDlsymHook
 _MLRealDlsym
 _MLMacOSJitCopy
+_Il2CppGenerate
