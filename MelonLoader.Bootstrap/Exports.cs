@@ -81,8 +81,12 @@ internal static class Exports
         AndroidBootstrap.CopyMelonLoaderData(AndroidBootstrap.GetApkModificationDate());
         AndroidLog("MelonLoader data copied to external storage!");
 
-        // CoreCLR's Android crypto shim keeps the JavaVM from its JNI_OnLoad
-        AndroidCallJniOnLoad(Path.Combine(AndroidBootstrap.DotnetDir!, "native", "libSystem.Security.Cryptography.Native.Android.so"));
+        // System.load registers the library for Java native-method lookup (the trust manager calls back into it) and runs its JNI_OnLoad
+        string cryptoLib = Path.Combine(AndroidBootstrap.DotnetDir!, "native", "libSystem.Security.Cryptography.Native.Android.so");
+        using JClass systemClass = JNI.FindClass("java/lang/System");
+        using JString cryptoPath = JNI.NewString(cryptoLib);
+        JNI.CallStaticVoidMethod(systemClass, JNI.GetStaticMethodID(systemClass, "load", "(Ljava/lang/String;)V"), new JValue(cryptoPath));
+        JNI.CheckExceptionAndThrow();
 #else
         DataDir = Path.Combine(ProcessDirectory, "Data");
         if (!Directory.Exists(DataDir))

@@ -237,28 +237,26 @@ public static class APKAssetManager
             }
         }
 
-        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
-
-        public override unsafe int Read(Span<byte> buffer)
+        public override unsafe int Read(byte[] buffer, int offset, int count)
         {
-            if (buffer.Length == 0)
+            if (count == 0)
                 return 0;
 
-            if (_javaBuffer == null || _javaBufferLength < buffer.Length)
+            if (_javaBuffer == null || _javaBufferLength < count)
             {
                 _javaBuffer?.Dispose();
-                _javaBuffer = JNI.NewArray<sbyte>(buffer.Length);
-                _javaBufferLength = buffer.Length;
+                _javaBuffer = JNI.NewArray<sbyte>(count);
+                _javaBufferLength = count;
             }
 
-            int read = JNI.CallMethod<int>(_streamObject, _readJmid, new JValue(_javaBuffer), new JValue(0), new JValue(buffer.Length));
+            int read = JNI.CallMethod<int>(_streamObject, _readJmid, new JValue(_javaBuffer), new JValue(0), new JValue(count));
             HandleException();
 
             if (read <= 0)
                 return 0;
 
             // one bulk copy; indexing the JArray costs a JNI call per byte
-            fixed (byte* dest = buffer)
+            fixed (byte* dest = &buffer[offset])
                 JNI.Env->Functions->GetByteArrayRegion(JNI.Env, _javaBuffer.Handle, 0, read, (sbyte*)dest);
 
             _pos += read;
