@@ -26,6 +26,11 @@ namespace MelonLoader
 
         internal static int Initialize()
         {
+#if ANDROID
+            Java.JNI.Initialize(BootstrapInterop.Library.AndroidGetJavaVM());
+            APKAssetManager.Initialize();
+#endif
+
             // The config should be set before running anything else due to static constructors depending on it
             // Don't ask me how this works, because I don't know either. -slxdy
             var config = new LoaderConfig();
@@ -219,7 +224,12 @@ namespace MelonLoader
             MelonLogger.MsgDirect("------------------------------");
             var typeString = MelonUtils.IsGameIl2Cpp() ? "Il2cpp" : MelonUtils.IsOldMono() ? "Mono" : "MonoBleedingEdge";
             MelonLogger.MsgDirect($"Game Type: {typeString}");
-            var archString = MelonUtils.IsGame32Bit() ? "x86" : "x64";
+            var archString =
+#if !ANDROID
+                MelonUtils.IsGame32Bit() ? "x86" : "x64";
+#else
+                MelonUtils.IsGame32Bit() ? "arm32" : "arm64";
+#endif
             MelonLogger.MsgDirect($"Game Arch: {archString}");
             MelonLogger.MsgDirect("------------------------------");
             MelonLogger.MsgDirect("Command-Line: ");
