@@ -1,4 +1,5 @@
-﻿using Cpp2IL.Core.Logging;
+﻿using AssetRipper.Primitives;
+using Cpp2IL.Core.Logging;
 using Il2CppInterop.Generator;
 using MelonLoader.Bootstrap.Logging;
 
@@ -16,19 +17,23 @@ internal static class Il2CppInteropGeneration
 #endif
     }
 
-    public static bool Run(string gameExePath, string outputFolder, string unstripDirectory)
+    public static bool Run(string binaryPath, string metadataPath, string dataDirectory, string outputFolder, string unstripDirectory, string unityVersion)
     {
         try
         {
+            bool unityVersionValid = UnityVersion.TryParse(unityVersion, out var parsedUnityVersion, out _);
             KeyValuePair<string, string>[] extraData = string.IsNullOrEmpty(unstripDirectory)
                 ? []
                 : [new KeyValuePair<string, string>(UnstripBaseProcessingLayer.DirectoryKey, unstripDirectory)];
-            Il2CppGame.Process(
-                gameExePath,
+            Il2CppGame.ProcessFiles(
+                binaryPath,
+                metadataPath,
+                dataDirectory,
                 outputFolder,
                 new AsmResolverDllOutputFormatBinding(),
                 Il2CppGame.GetDefaultProcessingLayers(),
-                extraData);
+                extraData,
+                unityVersionValid ? parsedUnityVersion : null);
             return true;
         }
         catch (Exception ex)

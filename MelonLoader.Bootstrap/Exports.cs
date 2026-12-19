@@ -398,9 +398,9 @@ internal static class Exports
 
     [UnmanagedCallersOnly(EntryPoint = "Il2CppGenerate")]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static unsafe bool Il2CppGenerate(char* gameExePath, int gameExePathLength, char* outputFolder, int outputFolderLength, char* unstripDirectory, int unstripDirectoryLength)
+    public static unsafe bool Il2CppGenerate(char* binaryPath, int binaryPathLength, char* metadataPath, int metadatPathLength, char* dataDirectory, int dataDirectoryLength, char* outputFolder, int outputFolderLength, char* unstripDirectory, int unstripDirectoryLength, char* unityVersion, int unityVersionLength)
     {
-        return RuntimeHandlers.Il2Cpp.Il2CppInteropGeneration.Run(new string(gameExePath, 0, gameExePathLength), new string(outputFolder, 0, outputFolderLength), new string(unstripDirectory, 0, unstripDirectoryLength));
+        return RuntimeHandlers.Il2Cpp.Il2CppInteropGeneration.Run(new string(binaryPath, 0, binaryPathLength), new string(metadataPath, 0, metadatPathLength), new string(dataDirectory, 0, dataDirectoryLength), new string(outputFolder, 0, outputFolderLength), new string(unstripDirectory, 0, unstripDirectoryLength), new string(unityVersion, 0, unityVersionLength));
     }
 
 #if ANDROID

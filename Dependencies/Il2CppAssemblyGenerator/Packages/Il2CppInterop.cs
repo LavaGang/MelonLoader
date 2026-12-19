@@ -31,9 +31,28 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
             try
 #endif
             {
-                var gameExePath = MelonEnvironment.GameExecutablePath;
+                var binaryPath = MelonEnvironment.Il2CppGameAssemblyPath;
+                var metadataPath = Path.Combine(MelonEnvironment.Il2CppDataDirectory, "Metadata", "global-metadata.dat");
+                var dataDirectory = MelonEnvironment.Il2CppDataDirectory; // not used for Android, but still required for the generator
+                var unityVersion = UnityInformationHandler.EngineVersion.Major == 0 ? "" : UnityInformationHandler.EngineVersion.ToString();
+
+#if ANDROID
+                // we need to take the metadata out of the APK and put it in a temporary folder so that the generator can access it
+                byte[] mdData = APKAssetManager.GetAssetBytes(metadataPath);
+                string mdPath = Path.Combine(Core.BasePath, "global-metadata.dat");
+                File.WriteAllBytes(mdPath, mdData);
+                metadataPath = mdPath;
+#endif
+
                 var unstripDirectory = Core.unitydependencies.Destination;
-                var success = BootstrapInterop.Library.Il2CppGenerate(gameExePath, gameExePath.Length, OutputFolder, OutputFolder.Length, unstripDirectory, unstripDirectory.Length);
+                var success = BootstrapInterop.Library.Il2CppGenerate(
+                    binaryPath, binaryPath.Length,
+                    metadataPath, metadataPath.Length,
+                    dataDirectory, dataDirectory.Length,
+                    OutputFolder, OutputFolder.Length,
+                    unstripDirectory, unstripDirectory.Length,
+                    unityVersion, unityVersion.Length);
+
                 if (success)
                 {
                     Core.Logger.Msg("Interop Generation Complete!");
