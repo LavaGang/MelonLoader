@@ -228,7 +228,7 @@ internal static class Exports
     {
         AndroidLoadUnity();
 
-        // linux-bionic .NET logs everything to stdout/err, this allows us to see these logs in logcat with our logs
+        // NativeAOT logs everything to stdout/err, this allows us to see these logs in logcat with our logs
         StdRedirect.RedirectStdOut();
         StdRedirect.RedirectStdErr();
 
@@ -278,6 +278,9 @@ internal static class Exports
     public static unsafe JNI.Version JNI_OnLoad(IntPtr vm, void* reserved)
     {
         JNI.Initialize(vm);
+
+        // the crypto shim linked into this library keeps its own JavaVM; System.Security.Cryptography crashes without it
+        AndroidNative.CryptoInitLibraryOnLoad(vm, IntPtr.Zero);
         JClass nativeLoader = JNI.FindClass("com/unity3d/player/NativeLoader");
         if (!nativeLoader.Valid())
         {

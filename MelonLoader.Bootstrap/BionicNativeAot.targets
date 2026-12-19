@@ -3,7 +3,6 @@
     <PropertyGroup>
         <!--This is needed in order to build successfully bionic binaries-->
         <IsAndroid>$(RuntimeIdentifier.ToLower().StartsWith('android'))</IsAndroid>
-        <IsAndroid Condition="'$(IsAndroid)'=='false'">$(RuntimeIdentifier.ToLower().StartsWith('linux-bionic'))</IsAndroid>
         <IsWindowsHost>$([MSBuild]::IsOSPlatform('Windows'))</IsWindowsHost>
         <IsLinuxHost>$([MSBuild]::IsOSPlatform('Linux'))</IsLinuxHost>
         <IsOSXHost>$([MSBuild]::IsOSPlatform('OSX'))</IsOSXHost>

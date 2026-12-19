@@ -118,6 +118,10 @@ public class DotnetLib
         return Marshal.GetDelegateForFunctionPointer<TDelegate>(funcPtr);
     }
     
+#if ANDROID
+    // no nethost on Android; AndroidCoreClr starts CoreCLR without hostfxr
+    private static string? GetHostfxrPathFromExport() => null;
+#else
     [DllImport("*", CharSet = hostfxrCharSet)]
     private static extern int get_hostfxr_path(StringBuilder buffer, ref nint bufferSize, nint parameters);
     private static string? GetHostfxrPathFromExport()
@@ -127,6 +131,7 @@ public class DotnetLib
         var result = get_hostfxr_path(buffer, ref bufferSize, 0);
         return result != 0 ? null : buffer.ToString();
     }
+#endif
 
     private enum HostfxrDelegateType
     {

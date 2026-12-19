@@ -44,8 +44,15 @@ internal static class ConsoleHandler
 
         if (consoleWindow != 0)
 #endif
+#if ANDROID
+        // Console writes straight to logcat as "DOTNET" on Android and can't set a title; use the real stdout/stderr
+        // so StdRedirect tags our output like everything else
+        Console.SetOut(new StreamWriter(new FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle(1, false), FileAccess.Write)) { AutoFlush = true });
+        Console.SetError(new StreamWriter(new FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle(2, false), FileAccess.Write)) { AutoFlush = true });
+#else
             if (!string.IsNullOrEmpty(title))
                 Console.Title = title;
+#endif
 
 #if WINDOWS
         Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });

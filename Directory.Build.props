@@ -95,15 +95,15 @@
 	<!--
 		Platform Constants
 	-->
-    <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-`))' == 'true' and '$(RuntimeIdentifier.StartsWith(`linux-bionic`))' == 'false'">
+    <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-`))' == 'true'">
         <DefineConstants>$(DefineConstants);LINUX</DefineConstants>
         <LibPrefix>lib</LibPrefix>
         <LibExt>.a</LibExt>
     </PropertyGroup>
 
-	<PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-bionic`))' == 'true'">
-		<RuntimeIdentifiers>linux-bionic-arm64</RuntimeIdentifiers>
-		<RuntimeIdentifier>linux-bionic-arm64</RuntimeIdentifier>
+	<PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`android-`))' == 'true'">
+		<RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+		<RuntimeIdentifier>android-arm64</RuntimeIdentifier>
 		<PlatformTarget>arm64</PlatformTarget>
 		<DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
 		<LibPrefix>lib</LibPrefix>

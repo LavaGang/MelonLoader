@@ -39,5 +39,10 @@ internal static unsafe partial class AndroidNative
     [LibraryImport("liblog", EntryPoint = "__android_log_write", StringMarshalling = StringMarshalling.Utf8)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial int LogWrite(int prio, string tag, string text);
+
+    // statically linked from the android-arm64 runtime pack
+    [LibraryImport("libSystem.Security.Cryptography.Native.Android", EntryPoint = "AndroidCryptoNative_InitLibraryOnLoad")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial int CryptoInitLibraryOnLoad(IntPtr vm, IntPtr reserved);
 }
 #endif

@@ -37,7 +37,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $root = $PSScriptRoot
-$rid = 'linux-bionic-arm64'
+$rid = 'android-arm64'
 $out = Join-Path $root "Output\$Configuration\$rid"
 
 # SolutionDir: projects include shared source through it, and it is unset outside a .sln build
