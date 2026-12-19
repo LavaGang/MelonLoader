@@ -44,7 +44,7 @@ jobs:
     uses: ./.github/workflows/upload_all.yml
     with:
       TAG: ${{ github.ref_name }}
-      RELEASE_NAME: ${{ github.ref_name }} Open-Beta
+      RELEASE_NAME: ${{ github.ref_name }}
       VERSION: ${{ needs.fix_tag_version.outputs.clean_version }}
       PACKAGE_VERSION: ${{ needs.fix_tag_version.outputs.clean_version }}
       PACKAGE_NAME: MelonLoader
