@@ -1,4 +1,6 @@
 <Project>
+	<Import Project="Directory.Build.local.props" Condition="Exists('Directory.Build.local.props')" />
+	
 	<!--
 		Project
 	-->
@@ -93,12 +95,21 @@
 	<!--
 		Platform Constants
 	-->
-    <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-`))' == 'true'">
+    <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-`))' == 'true' and '$(RuntimeIdentifier.StartsWith(`linux-bionic`))' == 'false'">
         <DefineConstants>$(DefineConstants);LINUX</DefineConstants>
         <LibPrefix>lib</LibPrefix>
         <LibExt>.a</LibExt>
     </PropertyGroup>
 
+	<PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-bionic`))' == 'true'">
+		<RuntimeIdentifiers>linux-bionic-arm64</RuntimeIdentifiers>
+		<RuntimeIdentifier>linux-bionic-arm64</RuntimeIdentifier>
+		<PlatformTarget>arm64</PlatformTarget>
+		<DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
+		<LibPrefix>lib</LibPrefix>
+		<LibExt>.a</LibExt>
+	</PropertyGroup>
+	
     <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`osx-`))' == 'true'">
         <!-- TODO: split x64 and arm64 -->
         <DefineConstants>$(DefineConstants);OSX</DefineConstants>

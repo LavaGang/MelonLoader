@@ -16,12 +16,19 @@
         <DllMainUseQueueUserApc>true</DllMainUseQueueUserApc>
     </PropertyGroup>
 
-    <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-`))' == 'true'">
-        <ExportsFile>linuxexports.def</ExportsFile>
-        <LinkStandardCPlusPlusLibrary>true</LinkStandardCPlusPlusLibrary>
-    </PropertyGroup>
+	<Import Condition="'$(RuntimeIdentifier.StartsWith(`linux-bionic-`))' == 'true'" Project="BionicNativeAot.targets" />
 
-    <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`osx-`))' == 'true'">
+	<PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-`))' == 'true'">
+		<ExportsFile>linuxexports.def</ExportsFile>
+		<LinkStandardCPlusPlusLibrary>true</LinkStandardCPlusPlusLibrary>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-bionic-`))' == 'true'">
+		<ExportsFile>androidexports.def</ExportsFile>
+		<LinkStandardCPlusPlusLibrary>true</LinkStandardCPlusPlusLibrary>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`osx-`))' == 'true'">
         <ExportsFile>osxexports.def</ExportsFile>
         <OSXEntryPath>Deps/$(RuntimeIdentifier)/osxentry.o</OSXEntryPath>
         <LinkStandardCPlusPlusLibrary>true</LinkStandardCPlusPlusLibrary>
@@ -124,6 +131,8 @@
 
     <ItemGroup>
         <Compile Include="$(SolutionDir)/MelonLoader/LoaderConfig.cs" />
+		<Compile Include="$(SolutionDir)/MelonLoader/JNI/*" Link="JNI/%(Filename)%(Extension)" />
+		<Compile Include="$(SolutionDir)/MelonLoader/Utils/APKAssetManager.cs" Link="Proxy/Android/%(Filename)%(Extension)" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(RuntimeIdentifier.StartsWith(`osx-`))' == 'true'">
@@ -159,7 +168,11 @@
              Properties="Configuration=$(Configuration);PublishDir=$(PublishDir);SkipPublishAfterBuild=true" />
     </Target>
 
-    <Target Condition="'$(RuntimeIdentifier.StartsWith(`win-`))' == 'true'" Name="RenameBinary" AfterTargets="Build">
+    <Target Condition="'$(RuntimeIdentifier.StartsWith(`win-`))' == 'true'" Name="RenameBinaryWindows" AfterTargets="Build">
         <Move SourceFiles="$(PublishDir)$(TargetName).dll" DestinationFiles="$(MLOutDir)/$(ProxyFileName).dll" Condition="Exists('$(PublishDir)$(TargetName).dll')" />
     </Target>
+
+	<Target Condition="'$(RuntimeIdentifier.StartsWith(`linux-bionic-`))' == 'true'" Name="RenameBinaryAndroid" AfterTargets="CopyNativeBinary">
+		<Move SourceFiles="$(PublishDir)$(TargetName).so" DestinationFiles="$(MLOutDir)/libmain.so" Condition="Exists('$(PublishDir)$(TargetName).so')" />
+	</Target>
 </Project>

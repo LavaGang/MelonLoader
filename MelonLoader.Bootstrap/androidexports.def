@@ -1,0 +1,18 @@
+{
+    global:
+        DotNetRuntimeDebugHeader;
+        JNI_OnLoad;
+        NativeHookAttach;
+        NativeHookDetach;
+        LogMsg;
+        LogError;
+        LogMelonInfo;
+        MonoInstallHooks;
+        MonoGetDomainPtr;
+        MonoGetRuntimeHandle;
+        IsConsoleOpen;
+        GetLoaderConfig;
+        Il2CppGenerate;
+        AndroidGetJavaVM;
+    local: *;
+};

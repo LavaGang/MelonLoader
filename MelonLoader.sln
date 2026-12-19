@@ -50,6 +50,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		.github\workflows\build.yml = .github\workflows\build.yml
 		README.md = README.md
 		Directory.Build.props = Directory.Build.props
+		Directory.Build.local.props = Directory.Build.local.props
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Stress_Level_Zero_Il2Cpp", "Dependencies\CompatibilityLayers\Stress_Level_Zero_Il2Cpp\Stress_Level_Zero_Il2Cpp.csproj", "{1DB3679C-DCCA-492D-A725-75604A379C7A}"

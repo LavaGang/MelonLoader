@@ -1,6 +1,7 @@
-﻿using System.Runtime.InteropServices;
+﻿using MelonLoader.Bootstrap.Logging;
+using MelonLoader.Bootstrap.Proxy.Android;
+using System.Runtime.InteropServices;
 using System.Text;
-using MelonLoader.Bootstrap.Logging;
 
 namespace MelonLoader.Bootstrap.RuntimeHandlers.Dotnet;
 
@@ -27,7 +28,13 @@ internal static class DotnetHandler
             Core.Logger.Error($"NativeHost not found at: '{runtimeConfigPath}'");
             return;
         }
-        
+
+#if ANDROID
+        var initialize = AndroidCoreClr.Start(AndroidBootstrap.DotnetDir!, managedDir);
+        if (initialize == null) { Exports.AndroidLog("Failed to start CoreCLR"); return; }
+        RunNativeEntry(initialize);
+        return;
+#else
         // Try to use a portable runtime from config
         string portableDir = LoaderConfig.Current.Loader.HostFXRPathOverride;
         if (!string.IsNullOrEmpty(portableDir)
@@ -104,6 +111,7 @@ internal static class DotnetHandler
         
         // Failure
         Core.Logger.Error("Failed to load Hostfxr");
+#endif
     }
 
     private static bool InitializeDomain(string runtimeConfigPath, string nativeHostPath)
@@ -123,6 +131,11 @@ internal static class DotnetHandler
             return false;
         }
 
+        return RunNativeEntry(initialize);
+    }
+
+    private static bool RunNativeEntry(InitializeFn initialize)
+    {
         var startFuncPtr = Exports.LibraryHandle;
 
         MelonDebug.Log("Invoking NativeHost entry");
@@ -137,7 +150,7 @@ internal static class DotnetHandler
         _startFunc = Marshal.GetDelegateForFunctionPointer<Action>(startFuncPtr);
         return true;
     }
-    
+
     public static void Start()
     {
         _startFunc?.Invoke();
@@ -232,5 +245,5 @@ internal static class DotnetHandler
     }
     
     // Requires the bootstrap handle to be passed first
-    private delegate void InitializeFn(ref nint startFunc);
+    internal delegate void InitializeFn(ref nint startFunc);
 }

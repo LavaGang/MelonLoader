@@ -10,7 +10,7 @@ namespace MelonLoader.Bootstrap
     {
         private static bool _runtimeInitialised;
 
-#if LINUX || OSX
+#if LINUX || OSX || ANDROID
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 #endif
 #if WINDOWS
@@ -32,7 +32,7 @@ namespace MelonLoader.Bootstrap
             // (osxentry.cpp), the same DYLD interpose mechanism used to trigger
             // Init via setrlimit.
             RegisterDlsymHook(Marshal.GetFunctionPointerForDelegate(DlsymDetourDelegate));
-#elif LINUX
+#elif LINUX || ANDROID
             PltHook.InstallHooks
             ([
                 ("dlsym", detourPtr)
@@ -58,7 +58,7 @@ namespace MelonLoader.Bootstrap
 
 #if WINDOWS
             return GetProcAddress(handle, symbolName);
-#elif LINUX
+#elif LINUX || ANDROID
             return dlsym(handle, symbolName);
 #elif OSX
             // Use the real (un-interposed) dlsym so MelonLoader resolves the
@@ -133,6 +133,9 @@ namespace MelonLoader.Bootstrap
         private static extern nint GetProcAddress(nint handle, nint symbol);
 #elif LINUX
         [DllImport("libdl.so.2")]
+        private static extern IntPtr dlsym(nint handle, nint symbol);
+#elif ANDROID
+        [DllImport("libdl")]
         private static extern IntPtr dlsym(nint handle, nint symbol);
 #elif OSX
         // Native (osxentry.cpp): RealDlsym is the un-interposed dlsym used by

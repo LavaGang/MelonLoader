@@ -1,5 +1,7 @@
 using System.Runtime.InteropServices;
 using Tomlet.Attributes;
+using MelonLoader.Bootstrap;
+
 
 #if BOOTSTRAP
 using Tomlet;
@@ -41,6 +43,8 @@ public class LoaderConfig
 
 #if OSX
         baseDir = GetParentDirectory(baseDir, 3);
+#elif ANDROID
+        baseDir = Exports.DataDir;
 #endif
 
         if (Directory.Exists(customBaseDir))
@@ -364,7 +368,7 @@ public class LoaderConfig
         private const string MonoPathSeparatorDescription =
 #if WINDOWS
             "semicolon (;)";
-#elif LINUX || OSX
+#elif LINUX || OSX || ANDROID
             "colon (:)";
 #endif
         

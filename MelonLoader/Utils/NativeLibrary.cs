@@ -58,7 +58,7 @@ namespace MelonLoader
         {
 #if WINDOWS
             return LoadLibrary(name);
-#elif LINUX
+#elif LINUX || ANDROID
             if (!Path.HasExtension(name))
                 name += ".so";
 
@@ -75,7 +75,7 @@ namespace MelonLoader
         {
 #if WINDOWS
             return GetProcAddress(hModule, lpProcName);
-#elif LINUX || OSX
+#elif LINUX || OSX || ANDROID
             return dlsym(hModule, lpProcName);
 #endif
         }
@@ -92,6 +92,14 @@ namespace MelonLoader
         protected static extern IntPtr dlopen(string filename, int flags);
 
         [DllImport("libdl.so.2")]
+        protected static extern IntPtr dlsym(IntPtr handle, string symbol);
+
+        const int RTLD_NOW = 2; // for dlopen's flags
+#elif ANDROID
+        [DllImport("libdl")]
+        protected static extern IntPtr dlopen(string filename, int flags);
+
+        [DllImport("libdl")]
         protected static extern IntPtr dlsym(IntPtr handle, string symbol);
 
         const int RTLD_NOW = 2; // for dlopen's flags
