@@ -39,13 +39,21 @@
         <LinkerArg Condition="$(RuntimeIdentifier.ToLower().EndsWith('-arm64'))" Include="--target=aarch64-linux-android21"/>
     </ItemGroup>
 
+    <!-- Link libc++ statically to minimize issues with games that already have the library -->
+    <Target Condition="$(IsAndroid) == 'true'" Name="LinkStaticLibCxx" AfterTargets="SetupOSSpecificProps" BeforeTargets="LinkNative">
+        <ItemGroup>
+            <LinkerArg Remove="-lstdc++" />
+            <LinkerArg Include="-l:libc++_static.a;-l:libc++abi.a" />
+        </ItemGroup>
+    </Target>
+
     <!-- .NET SDK versions post Jan. 2025 are based on NDK 27 and can cause problems if built with older verisons -->
     <Target Condition="$(IsAndroid) == 'true'" Name="CheckNdkVersion" BeforeTargets="Build">
         <!-- Extract the major version (before the first dot) -->
         <PropertyGroup>
             <NdkMajorVersion>$([System.Int32]::Parse($([System.String]::Copy('$(NdkVersion)').Split('.')[0])))</NdkMajorVersion>
         </PropertyGroup>
-        
+
         <!-- Fail the build if the major version is less than 27 -->
         <Error Condition="'$(NdkMajorVersion)' &lt; 27"
             Text="The specified NDK version ($(NdkVersion)) is not supported. Please use NDK version 27.0.0 or higher." />
