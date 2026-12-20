@@ -1,7 +1,9 @@
 ﻿using MelonLoader.Bootstrap.Logging;
-using MelonLoader.Bootstrap.Proxy.Android;
 using System.Runtime.InteropServices;
 using System.Text;
+#if ANDROID
+using MelonLoader.Bootstrap.Proxy.Android;
+#endif
 
 namespace MelonLoader.Bootstrap.RuntimeHandlers.Dotnet;
 
