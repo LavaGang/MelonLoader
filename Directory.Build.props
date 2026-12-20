@@ -1,4 +1,6 @@
 <Project>
+	<Import Project="Directory.Build.local.props" Condition="Exists('Directory.Build.local.props')" />
+	
 	<!--
 		Project
 	-->
@@ -99,6 +101,15 @@
         <LibExt>.a</LibExt>
     </PropertyGroup>
 
+	<PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`android-`))' == 'true'">
+		<RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+		<RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+		<PlatformTarget>arm64</PlatformTarget>
+		<DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
+		<LibPrefix>lib</LibPrefix>
+		<LibExt>.a</LibExt>
+	</PropertyGroup>
+	
     <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`osx-`))' == 'true'">
         <!-- TODO: split x64 and arm64 -->
         <DefineConstants>$(DefineConstants);OSX</DefineConstants>

@@ -15,6 +15,9 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using UnityEngine;
+#if ANDROID
+using MelonLoader.NearHooks;
+#endif
 
 [assembly: MelonLoader.PatchShield]
 
@@ -62,9 +65,15 @@ namespace MelonLoader.Support
 
             DetourContext.SetGlobalContext(new DetourFactoryContext(new Il2CppInteropDetourFactory()));
 
+#if ANDROID
+            IDetourProvider detourProvider = CreateNearHookDetourProvider();
+#else
+            IDetourProvider detourProvider = new MelonDetourProvider();
+#endif
+
             Il2CppInteropRuntime runtime = Il2CppInteropRuntime.Create(new()
             {
-                DetourProvider = new MelonDetourProvider(),
+                DetourProvider = detourProvider,
                 UnityVersion = UnityInformationHandler.EngineVersion
             }).AddLogger(new InteropLogger());
 
@@ -72,8 +81,10 @@ namespace MelonLoader.Support
             Interface.SetInteropSupportInterface(Interop);
             runtime.Start();
 
+#if !ANDROID
             if (!LoaderConfig.Current.UnityEngine.DisableConsoleLogCleaner)
                 ConsoleCleaner();
+#endif
 
             GetSceneManagerMethods(out MethodInfo sceneLoaded,
                 out MethodInfo sceneUnloaded);
@@ -125,6 +136,26 @@ namespace MelonLoader.Support
             }
             return IntPtr.Zero;
         }
+
+#if ANDROID
+        private static NearHookDetourProvider CreateNearHookDetourProvider()
+        {
+            var dobby = DobbyBackend.FromBootstrap(BootstrapInterop.Handle);
+
+            TrampolinePool pool = null;
+            try
+            {
+                if (Il2CppNativeLibrary.TryGetExport("il2cpp_init", out var anchor))
+                    pool = TrampolinePool.ForImageContaining(anchor);
+            }
+            catch (Exception ex)
+            {
+                MelonLogger.Warning($"Couldn't set up the trampoline pool, small functions can't be hooked: {ex.Message}");
+            }
+
+            return new NearHookDetourProvider(dobby, pool);
+        }
+#endif
 
         private static void ConsoleCleaner()
         {

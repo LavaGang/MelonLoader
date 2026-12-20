@@ -1,12 +1,17 @@
-﻿using System.Diagnostics;
-using MelonLoader.Bootstrap.Logging;
+﻿using MelonLoader.Bootstrap.Logging;
 using MelonLoader.Bootstrap.RuntimeHandlers.Mono;
 using MelonLoader.Bootstrap.Utils;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
 using MelonLoader.Logging;
+#if ANDROID
+using MelonLoader.Bootstrap.Proxy.Android;
+using MelonLoader.Java;
+using MelonLoader.Utils;
+#endif
 
 namespace MelonLoader.Bootstrap;
 
@@ -65,6 +70,23 @@ internal static class Exports
 
 #if OSX
         DataDir = Path.Combine(Path.GetDirectoryName(ProcessDirectory)!, "Resources", "Data");
+#elif ANDROID
+        DataDir = AndroidBootstrap.GetDataDir();
+        if (!AndroidBootstrap.EnsurePerms())
+            throw new Exception("Permissions not granted! MelonLoader cannot continue without proper permissions.");
+
+        APKAssetManager.Initialize();
+        AndroidLog("JNI initialized!");
+
+        AndroidBootstrap.CopyMelonLoaderData(AndroidBootstrap.GetApkModificationDate());
+        AndroidLog("MelonLoader data copied to external storage!");
+
+        // System.load registers the library for Java native-method lookup (the trust manager calls back into it) and runs its JNI_OnLoad
+        string cryptoLib = Path.Combine(AndroidBootstrap.DotnetDir!, "native", "libSystem.Security.Cryptography.Native.Android.so");
+        using JClass systemClass = JNI.FindClass("java/lang/System");
+        using JString cryptoPath = JNI.NewString(cryptoLib);
+        JNI.CallStaticVoidMethod(systemClass, JNI.GetStaticMethodID(systemClass, "load", "(Ljava/lang/String;)V"), new JValue(cryptoPath));
+        JNI.CheckExceptionAndThrow();
 #else
         DataDir = Path.Combine(ProcessDirectory, "Data");
         if (!Directory.Exists(DataDir))
@@ -197,6 +219,94 @@ internal static class Exports
         Core.Init();
         return _originalMain(argc, argv, envp);
     }
+#elif ANDROID
+    public static void AndroidLog(string text) => AndroidNative.LogWrite(AndroidNative.LogInfo, "MelonLoader", text);
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    [RequiresDynamicCode("Calls MelonLoader.Bootstrap.Proxy.Android.AndroidBootstrap.LoadBootstrap()")]
+    private static unsafe byte AndroidLoad(void* env, void* jobject, void* str)
+    {
+        AndroidLoadUnity();
+
+        // NativeAOT logs everything to stdout/err, this allows us to see these logs in logcat with our logs
+        StdRedirect.RedirectStdOut();
+        StdRedirect.RedirectStdErr();
+
+        IntPtr module = NativeLibrary.Load("libmain.so");
+
+        if (!Initialize(module))
+            return 0;
+
+        Core.Init();
+
+        return 1;
+    }
+
+    private static void AndroidLoadUnity() => AndroidCallJniOnLoad("libunity.so");
+
+    // dlopen skips JNI_OnLoad, which only System.loadLibrary runs. Call it from a Java-entered
+    // thread so FindClass uses the app's class loader.
+    internal static unsafe bool AndroidCallJniOnLoad(string library)
+    {
+        if (!NativeLibrary.TryLoad(library, out var handle))
+        {
+            AndroidLog($"Failed to load {library}");
+            return false;
+        }
+
+        if (!NativeFunc.GetExport<JNI_OnLoadFunc>(handle, "JNI_OnLoad", out var jniOnLoad))
+        {
+            AndroidLog($"Can't find JNI_OnLoad in {library}");
+            return false;
+        }
+
+        jniOnLoad((IntPtr)JNI.VM, IntPtr.Zero);
+        return true;
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate nint JNI_OnLoadFunc(IntPtr vm, IntPtr reserved);
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static unsafe byte AndroidUnload(void* vm, void* reserved)
+    {
+        AndroidLog("Unload called");
+        return 1;
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "JNI_OnLoad")]
+    public static unsafe JNI.Version JNI_OnLoad(IntPtr vm, void* reserved)
+    {
+        JNI.Initialize(vm);
+
+        // the crypto shim linked into this library keeps its own JavaVM; System.Security.Cryptography crashes without it
+        AndroidNative.CryptoInitLibraryOnLoad(vm, IntPtr.Zero);
+        JClass nativeLoader = JNI.FindClass("com/unity3d/player/NativeLoader");
+        if (!nativeLoader.Valid())
+        {
+            AndroidLog("Cannot find NativeLoader class");
+            return JNI.Version.V1_6;
+        }
+
+        var methods = (JNINativeMethod*)NativeMemory.Alloc((nuint)(sizeof(JNINativeMethod) * 2));
+
+        methods[0] = new JNINativeMethod { Name = Utf8StringMarshaller.ConvertToUnmanaged("load"), Signature = Utf8StringMarshaller.ConvertToUnmanaged("(Ljava/lang/String;)Z"), FnPtr = (delegate* unmanaged[Cdecl]<void*, void*, void*, byte>)&AndroidLoad };
+        methods[1] = new JNINativeMethod { Name = Utf8StringMarshaller.ConvertToUnmanaged("unload"), Signature = Utf8StringMarshaller.ConvertToUnmanaged("()Z"), FnPtr = (delegate* unmanaged[Cdecl]<void*, void*, byte>)&AndroidUnload };
+
+        var registerNatives = JNI.Env->Functions->RegisterNatives(JNI.Env, nativeLoader.Handle, (IntPtr)methods, 2);
+        if (registerNatives != 0)
+        {
+            AndroidLog("Failed to register native methods");
+        }
+        return JNI.Version.V1_6;
+    }
+
+    private unsafe struct JNINativeMethod
+    {
+        public byte* Name;
+        public byte* Signature;
+        public void* FnPtr;
+    }
 #endif
 
     // Herp: This is dirty Managed->Native->Managed pointer manipulation but trying to return a pointer causes crashes
@@ -210,6 +320,57 @@ internal static class Exports
     {
         Dobby.HookDetach(*target);
     }
+
+#if ANDROID
+    // Used by NearHooks' DobbyBackend. These return Dobby's status: exceptions can't cross an UnmanagedCallersOnly boundary.
+    [UnmanagedCallersOnly(EntryPoint = "NearHookAttach")]
+    public static unsafe int NearHookAttach(nint target, nint replacement, nint* original)
+    {
+        try
+        {
+            *original = Dobby.HookAttach(target, replacement);
+            return 0;
+        }
+        catch
+        {
+            return -1;
+        }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "NearHookDetach")]
+    public static int NearHookDetach(nint target)
+    {
+        try
+        {
+            Dobby.HookDetach(target);
+            return 0;
+        }
+        catch
+        {
+            return -1;
+        }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "NearHookCodePatch")]
+    public static unsafe int NearHookCodePatch(nint address, byte* buffer, uint size)
+    {
+        try
+        {
+            Dobby.CodePatch(address, buffer, size);
+            return 0;
+        }
+        catch
+        {
+            return -1;
+        }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "NearHookEnableNearBranch")]
+    public static void NearHookEnableNearBranch() => Dobby.EnableNearBranch();
+
+    [UnmanagedCallersOnly(EntryPoint = "NearHookDisableNearBranch")]
+    public static void NearHookDisableNearBranch() => Dobby.DisableNearBranch();
+#endif
 
     [UnmanagedCallersOnly(EntryPoint = "LogMsg")]
     public static unsafe void LogMsg(ColorARGB* msgColor, char* msg, int msgLength, ColorARGB* sectionColor, char* section, int sectionLength, char* strippedMsg, int strippedMsgLength)
@@ -291,8 +452,16 @@ internal static class Exports
 
     [UnmanagedCallersOnly(EntryPoint = "Il2CppGenerate")]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static unsafe bool Il2CppGenerate(char* gameExePath, int gameExePathLength, char* outputFolder, int outputFolderLength, char* unstripDirectory, int unstripDirectoryLength)
+    public static unsafe bool Il2CppGenerate(char* binaryPath, int binaryPathLength, char* metadataPath, int metadatPathLength, char* dataDirectory, int dataDirectoryLength, char* outputFolder, int outputFolderLength, char* unstripDirectory, int unstripDirectoryLength, char* unityVersion, int unityVersionLength)
     {
-        return RuntimeHandlers.Il2Cpp.Il2CppInteropGeneration.Run(new string(gameExePath, 0, gameExePathLength), new string(outputFolder, 0, outputFolderLength), new string(unstripDirectory, 0, unstripDirectoryLength));
+        return RuntimeHandlers.Il2Cpp.Il2CppInteropGeneration.Run(new string(binaryPath, 0, binaryPathLength), new string(metadataPath, 0, metadatPathLength), new string(dataDirectory, 0, dataDirectoryLength), new string(outputFolder, 0, outputFolderLength), new string(unstripDirectory, 0, unstripDirectoryLength), new string(unityVersion, 0, unityVersionLength));
     }
+
+#if ANDROID
+    [UnmanagedCallersOnly(EntryPoint = "AndroidGetJavaVM")]
+    public static unsafe IntPtr AndroidGetJavaVM()
+    {
+        return (IntPtr)JNI.VM;
+    }
+#endif
 }

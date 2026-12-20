@@ -22,10 +22,13 @@ namespace MelonLoader.Utils
 
             MelonLogger.PassLogError(msg, "INTERNAL FAILURE", false);
 
+#if WINDOWS
             string caption = "INTERNAL FAILURE!";
             var result = MessageBox(0, msg, caption, 0);
             while (result == IntPtr.Zero)
-                Environment.Exit(1);
+#endif
+
+            Environment.Exit(1);
         }
     }
 }

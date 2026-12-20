@@ -16,12 +16,19 @@
         <DllMainUseQueueUserApc>true</DllMainUseQueueUserApc>
     </PropertyGroup>
 
-    <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-`))' == 'true'">
-        <ExportsFile>linuxexports.def</ExportsFile>
-        <LinkStandardCPlusPlusLibrary>true</LinkStandardCPlusPlusLibrary>
-    </PropertyGroup>
+	<Import Condition="'$(RuntimeIdentifier.StartsWith(`android-`))' == 'true'" Project="BionicNativeAot.targets" />
 
-    <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`osx-`))' == 'true'">
+	<PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-`))' == 'true'">
+		<ExportsFile>linuxexports.def</ExportsFile>
+		<LinkStandardCPlusPlusLibrary>true</LinkStandardCPlusPlusLibrary>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`android-`))' == 'true'">
+		<ExportsFile>androidexports.def</ExportsFile>
+		<LinkStandardCPlusPlusLibrary>true</LinkStandardCPlusPlusLibrary>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`osx-`))' == 'true'">
         <ExportsFile>osxexports.def</ExportsFile>
         <OSXEntryPath>Deps/$(RuntimeIdentifier)/osxentry.o</OSXEntryPath>
         <LinkStandardCPlusPlusLibrary>true</LinkStandardCPlusPlusLibrary>
@@ -116,7 +123,8 @@
     <ItemGroup>
         <PackageReference Include="ds5678.Il2CppInterop.Generator" Version="$(Il2CppInteropVersion)" />
         <PackageReference Include="PublishAotCrossXWin" Version="1.2.0" PrivateAssets="all" />
-        <PackageReference Include="Microsoft.NETCore.DotNetAppHost" Version="$(AppHostVersion)" PrivateAssets="All" />
+        <!-- nethost is only for finding hostfxr; Android starts CoreCLR directly and has no host pack -->
+        <PackageReference Include="Microsoft.NETCore.DotNetAppHost" Version="$(AppHostVersion)" PrivateAssets="All" Condition="'$(RuntimeIdentifier.StartsWith(`android-`))' != 'true'" />
         <PackageReference Include="NativeDllMain" Version="1.0.0" PrivateAssets="all" />
         <PackageReference Include="Pastel" Version="$(PastelVersion)" />
         <PackageReference Include="Samboy063.Tomlet" Version="$(TomletVersion)" />
@@ -124,6 +132,8 @@
 
     <ItemGroup>
         <Compile Include="$(SolutionDir)/MelonLoader/LoaderConfig.cs" />
+		<Compile Include="$(SolutionDir)/MelonLoader/JNI/*" Link="JNI/%(Filename)%(Extension)" />
+		<Compile Include="$(SolutionDir)/MelonLoader/Utils/APKAssetManager.cs" Link="Proxy/Android/%(Filename)%(Extension)" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(RuntimeIdentifier.StartsWith(`osx-`))' == 'true'">
@@ -131,7 +141,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <NativeLibrary Include="$(AppHostPath)" />
+        <NativeLibrary Include="$(AppHostPath)" Condition="'$(RuntimeIdentifier.StartsWith(`android-`))' != 'true'" />
         <NativeLibrary Include="Deps/$(RuntimeIdentifier)/$(LibPrefix)dobby$(LibExt)" />
         <NativeLibrary Include="Deps/$(RuntimeIdentifier)/$(LibPrefix)plthook$(LibExt)" />
     </ItemGroup>
@@ -159,7 +169,11 @@
              Properties="Configuration=$(Configuration);PublishDir=$(PublishDir);SkipPublishAfterBuild=true" />
     </Target>
 
-    <Target Condition="'$(RuntimeIdentifier.StartsWith(`win-`))' == 'true'" Name="RenameBinary" AfterTargets="Build">
+    <Target Condition="'$(RuntimeIdentifier.StartsWith(`win-`))' == 'true'" Name="RenameBinaryWindows" AfterTargets="Build">
         <Move SourceFiles="$(PublishDir)$(TargetName).dll" DestinationFiles="$(MLOutDir)/$(ProxyFileName).dll" Condition="Exists('$(PublishDir)$(TargetName).dll')" />
     </Target>
+
+	<Target Condition="'$(RuntimeIdentifier.StartsWith(`android-`))' == 'true'" Name="RenameBinaryAndroid" AfterTargets="CopyNativeBinary">
+		<Move SourceFiles="$(PublishDir)$(TargetName).so" DestinationFiles="$(MLOutDir)/libmain.so" Condition="Exists('$(PublishDir)$(TargetName).so')" />
+	</Target>
 </Project>

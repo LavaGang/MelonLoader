@@ -12,6 +12,8 @@ internal static unsafe class BootstrapInterop
 {
     internal static BootstrapLibrary Library { get; private set; }
 
+    internal static nint Handle { get; private set; }
+
     internal static void SetDefaultConsoleTitleWithGameName(string gameName, string gameVersion = null)
     {
         if (LoaderConfig.Current.Console.DontSetTitle)
@@ -94,6 +96,7 @@ internal static unsafe class BootstrapInterop
     {
         try
         {
+            Handle = bootstrapHandle;
             Library = new NativeLibrary<BootstrapLibrary>(bootstrapHandle).Instance;
         }
         catch (Exception ex)

@@ -5,6 +5,13 @@ namespace MelonLoader.Bootstrap.Logging;
 
 internal static class MelonLogger
 {
+    private static readonly Action<string> InternalWriteLine =
+#if ANDROID
+        Exports.AndroidLog;
+#else
+        Console.WriteLine;
+#endif
+
     private static readonly string timeFormat = "HH:mm:ss.fff";
     private static readonly ColorARGB timeColor = ColorARGB.LimeGreen;
     private static readonly ConsoleColor legacyTimeColor = ConsoleColor.Green;
@@ -161,7 +168,7 @@ internal static class MelonLogger
             return;
         }
 
-        Console.WriteLine($"[{time.Pastel(timeColor)}] {msg.Pastel(msgColor)}");
+        InternalWriteLine($"[{time.Pastel(timeColor)}] {msg.Pastel(msgColor)}");
     }
 
     // HACK: There's definitely a better way to implement MsgPastel, but for now this will do. This required the strippedMessage parameter to be provided which isn't really optimal
@@ -205,9 +212,9 @@ internal static class MelonLogger
         }
         
         if (!sectionName.IsEmpty)
-            Console.WriteLine($"[{time.Pastel(timeColor)}] [{sectionName.Pastel(sectionColor)}] {msg.Pastel(msgColor)}");
+            InternalWriteLine($"[{time.Pastel(timeColor)}] [{sectionName.Pastel(sectionColor)}] {msg.Pastel(msgColor)}");
         else
-            Console.WriteLine($"[{time.Pastel(timeColor)}] {msg.Pastel(msgColor)}");
+            InternalWriteLine($"[{time.Pastel(timeColor)}] {msg.Pastel(msgColor)}");
     }
 
     public static void LogInfo(ReadOnlySpan<char> msg)
@@ -245,12 +252,12 @@ internal static class MelonLogger
         if (WineUtils.IsWine)
         {
             Console.ForegroundColor = backupColor;
-            Console.WriteLine(logStr);
+            InternalWriteLine(logStr);
             Console.ResetColor();
             return;
         }
 
-        Console.WriteLine(logStr.Pastel(color));
+        InternalWriteLine(logStr.Pastel(color));
     }
 
     public static void LogMelonInfo(ColorARGB nameColor, ReadOnlySpan<char> name, ReadOnlySpan<char> info)
@@ -284,7 +291,7 @@ internal static class MelonLogger
             return;
         }
 
-        Console.WriteLine($"[{time.Pastel(timeColor)}] {name.Pastel(nameColor)} {info}");
+        InternalWriteLine($"[{time.Pastel(timeColor)}] {name.Pastel(nameColor)} {info}");
     }
 
     public static void LogSpacer()
@@ -294,6 +301,6 @@ internal static class MelonLogger
         if (!ConsoleHandler.IsOpen)
             return;
 
-        Console.WriteLine();
+        InternalWriteLine("\n");
     }
 }
