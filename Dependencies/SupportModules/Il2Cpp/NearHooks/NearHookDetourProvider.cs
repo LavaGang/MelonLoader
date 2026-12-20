@@ -1,3 +1,4 @@
+#if ANDROID
 using System;
 using System.Runtime.InteropServices;
 using Il2CppInterop.Runtime.Injection;
@@ -88,3 +89,4 @@ public sealed class NearHookDetourProvider(DobbyBackend dobby, TrampolinePool? p
         }
     }
 }
+#endif

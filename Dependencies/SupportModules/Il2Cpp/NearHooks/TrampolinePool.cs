@@ -1,3 +1,4 @@
+#if ANDROID
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
@@ -140,3 +141,4 @@ public sealed class TrampolinePool
 
     private static ulong AlignUp(ulong value, ulong alignment) => (value + alignment - 1) & ~(alignment - 1);
 }
+#endif

@@ -1,3 +1,4 @@
+#if ANDROID
 using System;
 using System.Buffers.Binary;
 
@@ -24,3 +25,4 @@ internal static class Arm64
         BinaryPrimitives.WriteUInt64LittleEndian(destination[8..], target);
     }
 }
+#endif

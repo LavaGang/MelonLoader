@@ -1,3 +1,4 @@
+#if ANDROID
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -118,3 +119,4 @@ internal static partial class NearMemory
 
     private static ulong AlignUp(ulong value, ulong alignment) => (value + alignment - 1) & ~(alignment - 1);
 }
+#endif

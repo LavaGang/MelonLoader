@@ -1,3 +1,4 @@
+#if ANDROID
 using System;
 using System.Runtime.InteropServices;
 
@@ -77,3 +78,4 @@ public sealed unsafe class DobbyBackend
             _disableNearBranch();
     }
 }
+#endif
