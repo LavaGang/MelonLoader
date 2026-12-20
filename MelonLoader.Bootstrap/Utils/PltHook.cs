@@ -48,7 +48,16 @@ internal static partial class PltHook
             return;
 
         nint pltHook = IntPtr.Zero;
-        if (PlthookOpenByHandle(ref pltHook, PlayerModuleHandle) != 0)
+        bool opened = PlthookOpenByHandle(ref pltHook, PlayerModuleHandle) == 0;
+#if ANDROID
+        // Android's plthook finds the module through an exported _end/_start, which many libunity builds lack or keep local
+        if (!opened && NativeLibrary.TryGetExport(PlayerModuleHandle, "JNI_OnLoad", out nint anyExport))
+        {
+            MelonDebug.Log($"plthook_open_by_handle failed ({Marshal.PtrToStringAuto(PlthookError())}), opening by address");
+            opened = PlthookOpenByAddress(ref pltHook, anyExport) == 0;
+        }
+#endif
+        if (!opened)
         {
             Core.Logger.Error($"plthook_open_by_handle error: {Marshal.PtrToStringAuto(PlthookError())}");
             PlayerFilePath = null;
