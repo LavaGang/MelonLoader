@@ -10,7 +10,11 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
         {
             Name = nameof(UnityDependencies);
             Version = GetReleaseTag(InternalUtils.UnityInformationHandler.EngineVersion);
-            URL = $"https://github.com/LavaGang/MelonLoader.UnityDependencies/releases/download/{Version}/{PackageName}";
+
+            //URL = $"https://github.com/LavaGang/MelonLoader.UnityDependencies/releases/download/{Version}/{PackageName}";
+
+            URL = $"https://github.com/HerpDerpinstine/Herp.MelonLoader.UnityDependencies/releases/download/{Version}/{PackageName}";
+
             Destination = Path.Combine(Core.BasePath, Name);
             FilePath = Path.Combine(Core.BasePath, $"{Name}_{Version}.zip");
         }
