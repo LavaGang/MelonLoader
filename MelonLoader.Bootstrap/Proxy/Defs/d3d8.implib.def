@@ -1,0 +1,7 @@
+LIBRARY d3d8
+EXPORTS
+    DebugSetMute
+    Direct3DCreate8
+    Direct3D8EnableMaximizedWindowedModeShim
+    ValidatePixelShader
+    ValidateVertexShader

@@ -24,6 +24,10 @@ public static class Core
             return;
 
         MelonLogger.Init();
+#if WINDOWS && PROXY_FORWARD
+        if (Proxy.WineForwardFixup.Ran)
+            Logger.Msg($"Wine detected: repointed {Proxy.WineForwardFixup.ForwardersRewritten} proxy forwarders to the system directory, rebound {Proxy.WineForwardFixup.ImportsRebound} imports");
+#endif
         if (!LoaderConfig.Current.Loader.CapturePlayerLogs)
             ConsoleHandler.NullHandles();
 

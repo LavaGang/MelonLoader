@@ -4,4 +4,4 @@
 ## Contributors:
 * 
 
-**Full Changelog**: [CHANGELOG.md](<https://github.com/LavaGang/MelonLoader/blob/master/CHANGELOG.md>) | [v0.7.4...v0.8.0](<https://github.com/LavaGang/MelonLoader/compare/v0.7.4...v0.8.0>)
+**Full Changelog**: [CHANGELOG.md](<https://github.com/LavaGang/MelonLoader/blob/master/CHANGELOG.md>) | [v0.7.5...v0.8.0](<https://github.com/LavaGang/MelonLoader/compare/v0.7.5...v0.8.0>)

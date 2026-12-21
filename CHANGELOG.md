@@ -1,6 +1,7 @@
 | Versions: |
 | - |
 | [v0.8.0](#v080) |
+| [v0.7.5](#v075) |
 | [v0.7.4](#v074) |
 | [v0.7.3](#v073) |
 | [v0.7.2](#v072) |
@@ -47,6 +48,14 @@
 ### v0.8.0
 
 1. 
+
+---
+
+### v0.7.5
+
+1. Disabled automated .NET download and unpackaging on Windows   (Credits to [TrevTV](https://github.com/TrevTV))
+2. Replaced the Windows stub-patching proxy system with static forwarding   (Credits to [TrevTV](https://github.com/TrevTV))
+3. Implemented improvements to mitigate false-positive detections by anti-virus software   (Credits to [TrevTV](https://github.com/TrevTV))
 
 ---
 
