@@ -5,13 +5,16 @@ namespace MelonLoader.Bootstrap.RuntimeHandlers.Dotnet;
 
 internal static class DotnetInstaller
 {
-    private const string dotnetRuntimeDownload =
-#if X64
-        "https://aka.ms/dotnet/10.0/dotnet-runtime-win-x64.exe";
-#else
-        "https://aka.ms/dotnet/10.0/dotnet-runtime-win-x86.exe";
-#endif
     private static readonly FileDownload downloadRequest = new(dotnetRuntimeDownload);
+
+    private static string GetDownloadURL()
+    {
+#if X64
+        return $"https://aka.ms/dotnet/{DotnetHandler._partialVersion}/dotnet-runtime-win-x64.exe";
+#else
+        return $"https://aka.ms/dotnet/{DotnetHandler._partialVersion}/dotnet-runtime-win-x86.exe";
+#endif
+    }
 
     public static bool AttemptInstall()
     {
@@ -20,6 +23,7 @@ internal static class DotnetInstaller
 
     private static async Task<bool> AttemptInstallAsync()
     {
+        string dotnetRuntimeDownload = GetDownloadURL();
         Core.Logger.Msg($"Downloading the .NET Runtime Installer from: {dotnetRuntimeDownload}");
         
         var tempPath = Path.GetTempFileName() + ".exe";

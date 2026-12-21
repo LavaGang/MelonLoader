@@ -386,3 +386,4 @@ x64
 *.o
 *.obj
 *.kate-swp
+dotnet-install.sh

@@ -9,10 +9,13 @@ internal static class DotnetHandler
     private const string _rootKey = "DOTNET_ROOT";
     private static DotnetLib? _module;
     private static Action? _startFunc;
+
+    internal static string _version = "10.0.16";
+    internal static string _partialVersion = "10.0";
     
     public static void Initialize()
     {
-        var managedDir = Path.Combine(LoaderConfig.Current.Loader.BaseDirectory, "MelonLoader", "net10.0");
+        var managedDir = Path.Combine(LoaderConfig.Current.Loader.BaseDirectory, "MelonLoader", $"net{_partialVersion}");
         var runtimeConfigPath = Path.Combine(managedDir, "MelonLoader.runtimeconfig.json");
         var nativeHostPath = Path.Combine(managedDir, "MelonLoader.NativeHost.dll");
 
@@ -37,7 +40,7 @@ internal static class DotnetHandler
                 portableDir = Path.GetDirectoryName( // dotnet
                     Path.GetDirectoryName( // host
                         Path.GetDirectoryName( // fxr
-                            Path.GetDirectoryName( // 10.x.x
+                            Path.GetDirectoryName( // (version)
                                 portableDir))))!;
 
             MelonDebug.Log($"Attempting to load hostfxr using .NET runtime from: {portableDir}");
@@ -82,8 +85,8 @@ internal static class DotnetHandler
         }
 
 #if NO_DOTNET_DOWNLOAD
-        Core.Logger.Error("No compatible .NET 6 runtime was found, and this build does not download one.");
-        Core.Logger.Error("Install the .NET 6 Runtime from https://dotnet.microsoft.com/download/dotnet/6.0,");
+        Core.Logger.Error($"No compatible .NET 10 runtime was found, and this build does not download one.");
+        Core.Logger.Error($"Install the .NET 10 Runtime from https://dotnet.microsoft.com/download/dotnet/10.0");
         Core.Logger.Error($"or place a portable runtime in: '{portableDir}'");
 #else
 #if WINDOWS && !NO_DOTNET_INSTALLER
