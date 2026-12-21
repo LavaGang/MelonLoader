@@ -60,7 +60,7 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages.Models
         
         internal void ThrowInternalFailure(string txt)
         {
-            MelonLogger.ThrowInternalFailure(txt);
+            Core.Logger.Error(txt);
             Failure = true;
         }
     }
