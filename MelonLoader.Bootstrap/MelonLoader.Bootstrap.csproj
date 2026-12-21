@@ -40,7 +40,29 @@
         <Exec Command="g++ -mmacosx-version-min=12.0 -arch $(OSXEntryArch) -c -O2 -fPIC OSXEntry/osxentry.cpp -o $(OSXEntryPath)" />
     </Target>
 
-    <ItemGroup Condition="'$(RuntimeIdentifier.StartsWith(`win-`))' == 'true'">
+    <!-- option to never download or runs a .NET runtime installer. -->
+    <PropertyGroup Condition="'$(NoDotnetDownload)' == 'true'">
+        <DefineConstants>$(DefineConstants);NO_DOTNET_DOWNLOAD</DefineConstants>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(NoDotnetDownload)' == 'true'">
+        <Compile Remove="RuntimeHandlers/Dotnet/DotnetInstaller.cs" />
+        <Compile Remove="RuntimeHandlers/Dotnet/DotnetPortable.cs" />
+        <Compile Remove="Utils/FileDownload.cs" />
+    </ItemGroup>
+
+    <!-- option to only disable the runtime *installer* path. the portable path is kept, so the loader can still provision a runtime on its own. -->
+    <PropertyGroup Condition="'$(NoDotnetInstaller)' == 'true'">
+        <DefineConstants>$(DefineConstants);NO_DOTNET_INSTALLER</DefineConstants>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(NoDotnetInstaller)' == 'true'">
+        <Compile Remove="RuntimeHandlers/Dotnet/DotnetInstaller.cs" />
+    </ItemGroup>
+
+    <PropertyGroup Condition="'$(StaticForwarders)' == 'true' And $(RuntimeIdentifier.StartsWith('win-'))">
+        <DefineConstants>$(DefineConstants);PROXY_FORWARD</DefineConstants>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(RuntimeIdentifier.StartsWith(`win-`))' == 'true' And '$(StaticForwarders)' != 'true'">
         <LinkerArg Include="/DEF:Exports.def" />
     </ItemGroup>
 
