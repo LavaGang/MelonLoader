@@ -55,12 +55,12 @@ namespace MelonLoader.Il2CppAssemblyGenerator
             Logger.Msg($"Using Unity Dependencies Version = {(string.IsNullOrEmpty(unitydependencies.Version) ? "null" : unitydependencies.Version)}");
             Logger.Msg($"Using Deobfuscation Regex = {(string.IsNullOrEmpty(deobfuscationRegex.Regex) ? "null" : deobfuscationRegex.Regex)}");
 
-            if (!il2cppinterop.Setup()
-                || !unitydependencies.Setup()
-                || !deobfuscationMap.Setup())
-                return 1;
-
+            unitydependencies.Setup();
+            deobfuscationMap.Setup();
             deobfuscationRegex.Setup();
+
+            if (!il2cppinterop.Setup())
+                return 1;
 
             string CurrentGameAssemblyHash;
             Logger.Msg("Checking GameAssembly...");

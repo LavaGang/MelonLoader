@@ -4,6 +4,8 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages.Models
 {
     internal class PackageBase
     {
+        internal bool Failure;
+
         internal string Name;
         internal string URL;
         internal string FilePath;
@@ -26,8 +28,6 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages.Models
                 return true;
             }
 
-            Core.AssemblyGenerationNeeded = true;
-
             if (!LoaderConfig.Current.UnityEngine.ForceOfflineGeneration
                 && ((this is DeobfuscationMap) || !File.Exists(FilePath)))
             {
@@ -47,6 +47,7 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages.Models
             }
 
             Save();
+            Core.AssemblyGenerationNeeded = true;
             return true;
         }
 
@@ -57,6 +58,10 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages.Models
             Config.Save();
         }
         
-        internal static void ThrowInternalFailure(string txt) => MelonLogger.ThrowInternalFailure(txt);
+        internal void ThrowInternalFailure(string txt)
+        {
+            Core.Logger.Error(txt);
+            Failure = true;
+        }
     }
 }
