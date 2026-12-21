@@ -81,7 +81,12 @@ internal static class DotnetHandler
                 return;
         }
 
-#if WINDOWS
+#if NO_DOTNET_DOWNLOAD
+        Core.Logger.Error("No compatible .NET 6 runtime was found, and this build does not download one.");
+        Core.Logger.Error("Install the .NET 6 Runtime from https://dotnet.microsoft.com/download/dotnet/6.0,");
+        Core.Logger.Error($"or place a portable runtime in: '{portableDir}'");
+#else
+#if WINDOWS && !NO_DOTNET_INSTALLER
         // Try to install runtime then attempt system detection/installation again
         MelonDebug.Log("Attempting to reinstall .NET runtime and load hostfxr from system");
         if (DotnetInstaller.AttemptInstall()
@@ -94,14 +99,15 @@ internal static class DotnetHandler
                 return;
         }
 #endif
-        
+
         // Try to download portable runtime from repository then attempt to use it again
         MelonDebug.Log($"Attempting to download .NET runtime from repository and load hostfxr from: {portableDir}");
         if (DotnetPortable.AttemptInstall()
             && ScanDirectory(portableDir)
             && InitializeDomain(runtimeConfigPath, nativeHostPath))
             return;
-        
+#endif
+
         // Failure
         Core.Logger.Error("Failed to load Hostfxr");
     }

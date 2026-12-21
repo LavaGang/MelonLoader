@@ -1,0 +1,7 @@
+LIBRARY dinput8
+EXPORTS
+    DllCanUnloadNow
+    DllGetClassObject
+    DllRegisterServer
+    DllUnregisterServer
+    DirectInput8Create

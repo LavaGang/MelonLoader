@@ -1,0 +1,9 @@
+LIBRARY dinput
+EXPORTS
+    DllCanUnloadNow
+    DllGetClassObject
+    DllRegisterServer
+    DllUnregisterServer
+    DirectInputCreateA
+    DirectInputCreateEx
+    DirectInputCreateW
