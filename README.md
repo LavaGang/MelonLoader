@@ -82,7 +82,7 @@ Use it to help Develop and Debug MelonLoader, Plugins, and Mods.
 
 ### [.NET 6.0 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/6.0#runtime-6.0.15):
 - On Windows you must have the .NET 6.0 Runtime installed for Unity games using Il2Cpp.
-- On other platforms if no runtime is found it will automatically download the portable runtime package when needed.
+- On other platforms if no runtime is found it will automatically download the portable runtime package.
 
 | | x86 | x64 | ARM64 |
 | - | - | - | - |
