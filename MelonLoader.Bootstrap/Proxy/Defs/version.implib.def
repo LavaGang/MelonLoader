@@ -1,19 +1,5 @@
 LIBRARY version
 EXPORTS
-    GetFileVersionInfoSizeA
-    GetFileVersionInfoA
     GetFileVersionInfoByHandle
     GetFileVersionInfoExA
-    GetFileVersionInfoExW
     GetFileVersionInfoSizeExA
-    GetFileVersionInfoSizeExW
-    GetFileVersionInfoSizeW
-    GetFileVersionInfoW
-    VerFindFileA
-    VerFindFileW
-    VerInstallFileA
-    VerInstallFileW
-    VerLanguageNameA
-    VerLanguageNameW
-    VerQueryValueA
-    VerQueryValueW

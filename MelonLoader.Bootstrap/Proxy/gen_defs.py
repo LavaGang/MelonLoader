@@ -6,6 +6,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "Exports.def"
 OUT = HERE / "Defs"
 
+# version.dll is special: MelonLoader itself P/Invokes it to read file versions, leading to multiple providers for the same function
+IMPLIB_SUBSET = {
+    "version": ["GetFileVersionInfoByHandle", "GetFileVersionInfoExA", "GetFileVersionInfoSizeExA"],
+}
+
 SHARED = {
     "d3d8": ["DebugSetMute"],
     "d3d9": ["DebugSetMute", "DebugSetLevel"],
@@ -34,8 +39,9 @@ owners: dict[str, list[str]] = {}
 for target, entries in sections.items():
     names = [shared[n].split("=")[0] for n in SHARED.get(target, [])]
     names += [entry.split("=")[0] for entry in entries]
+    implib_names = IMPLIB_SUBSET.get(target, names)
     (OUT / f"{target}.implib.def").write_text(
-        f"LIBRARY {target}\nEXPORTS\n" + "".join(f"    {n}\n" for n in names))
+        f"LIBRARY {target}\nEXPORTS\n" + "".join(f"    {n}\n" for n in implib_names))
     for n in names:
         owners.setdefault(n, []).append(target)
 
