@@ -111,6 +111,10 @@ internal static class Exports
     [RequiresDynamicCode("Calls InitConfig")]
     public static bool WindowsEntryPoint(nint hModule)
     {
+#if PROXY_FORWARD
+        // Runs for every process, whether or not it's a Unity game: the forwarders serve all of them
+        Proxy.WineForwardFixup.Run(hModule);
+#endif
         if (!Initialize(hModule))
             return true;
 
