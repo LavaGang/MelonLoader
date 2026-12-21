@@ -66,6 +66,27 @@
         <LinkerArg Include="/DEF:Exports.def" />
     </ItemGroup>
 
+    <ItemGroup Condition="'$(RuntimeIdentifier.StartsWith(`win-`))' == 'true' And '$(StaticForwarders)' == 'true'">
+        <LinkerArg Include="/DEF:Proxy/Defs/all.forward.def" />
+        <!-- The runtime-patched stub classes and resolver are unused in this mode. -->
+        <Compile Remove="Proxy/Exports/*.cs" />
+        <Compile Remove="Proxy/ProxyMap.cs" />
+        <Compile Remove="Proxy/ProxyResolver.cs" />
+        <!-- Import libraries let link.exe resolve the forwarded names (see Proxy/gen_defs.py). -->
+        <ProxyImportDef Include="Proxy/Defs/*.implib.def" />
+        <NativeLibrary Include="@(ProxyImportDef->'$(NativeIntermediateOutputPath)%(Filename).lib')" />
+    </ItemGroup>
+
+    <Target Name="BuildProxyImportLibs" BeforeTargets="LinkNative"
+            Condition="$(RuntimeIdentifier.StartsWith('win-')) And '$(StaticForwarders)' == 'true'">
+        <PropertyGroup>
+            <ProxyLibMachine Condition="'$(RuntimeIdentifier)' == 'win-x64'">x64</ProxyLibMachine>
+            <ProxyLibMachine Condition="'$(RuntimeIdentifier)' == 'win-x86'">x86</ProxyLibMachine>
+            <ProxyLibMachine Condition="'$(RuntimeIdentifier)' == 'win-arm64'">arm64</ProxyLibMachine>
+        </PropertyGroup>
+        <Exec Command="&quot;$(_CppToolsDirectory)lib.exe&quot; /nologo /machine:$(ProxyLibMachine) /def:&quot;%(ProxyImportDef.Identity)&quot; /out:&quot;$(NativeIntermediateOutputPath)%(ProxyImportDef.Filename).lib&quot;" />
+    </Target>
+
     <!-- Keep the Windows handle filter inside the bootstrap, including for cross builds. -->
     <Target Name="IncludeCloseHandleHook" BeforeTargets="SetupOSSpecificProps"
             Condition="$(RuntimeIdentifier.StartsWith('win-'))">

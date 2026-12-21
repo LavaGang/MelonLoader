@@ -114,7 +114,10 @@ internal static class Exports
         if (!Initialize(hModule))
             return true;
 
+#if !PROXY_FORWARD
+        // patching isn't needed with forwarding
         Proxy.ProxyResolver.Init(hModule);
+#endif
         Core.Init();
 
         return true;
