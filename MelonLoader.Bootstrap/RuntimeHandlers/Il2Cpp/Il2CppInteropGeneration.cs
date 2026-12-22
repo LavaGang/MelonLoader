@@ -25,7 +25,7 @@ internal static class Il2CppInteropGeneration
             KeyValuePair<string, string>[] extraData = string.IsNullOrEmpty(unstripDirectory)
                 ? []
                 : [new KeyValuePair<string, string>(UnstripBaseProcessingLayer.DirectoryKey, unstripDirectory)];
-            Il2CppGame.ProcessFiles(
+            Il2CppGame.Process(
                 binaryPath,
                 metadataPath,
                 dataDirectory,
