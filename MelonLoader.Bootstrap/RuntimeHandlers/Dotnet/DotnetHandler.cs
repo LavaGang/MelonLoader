@@ -12,10 +12,11 @@ internal static class DotnetHandler
 
     internal static string _version = "10.0.16";
     internal static string _partialVersion = "10.0";
+    private static string _netFolder = "net10.0";
     
     public static void Initialize()
     {
-        var managedDir = Path.Combine(LoaderConfig.Current.Loader.BaseDirectory, "MelonLoader", $"net{_partialVersion}");
+        var managedDir = Path.Combine(LoaderConfig.Current.Loader.BaseDirectory, "MelonLoader", _netFolder);
         var runtimeConfigPath = Path.Combine(managedDir, "MelonLoader.runtimeconfig.json");
         var nativeHostPath = Path.Combine(managedDir, "MelonLoader.NativeHost.dll");
 
@@ -75,36 +76,50 @@ internal static class DotnetHandler
 
         // Try the normal system detection/installation
         MelonDebug.Log("Attempting to load hostfxr from system");
-        if (DotnetLib.GetHostFxrSystemPath(out var path)
-            && !string.IsNullOrEmpty(path)
-            && ((_module = DotnetLib.TryLoad(path)) != null))
+        if (DotnetLib.GetHostFxrSystemPath(out var systemDir)
+            && !string.IsNullOrEmpty(systemDir))
         {
-            Core.Logger.Msg($"Using .NET runtime: '{path}'");
-            if (InitializeDomain(runtimeConfigPath, nativeHostPath))
+            if (File.Exists(systemDir))
+                systemDir = Path.GetDirectoryName( // dotnet
+                Path.GetDirectoryName( // host
+                Path.GetDirectoryName( // fxr
+                Path.GetDirectoryName( // (version)
+                systemDir))))!;
+
+            MelonDebug.Log($"Attempting to load hostfxr using .NET runtime from: {systemDir}");
+            if (ScanDirectory(systemDir)
+                && InitializeDomain(runtimeConfigPath, nativeHostPath))
                 return;
         }
 
 #if NO_DOTNET_DOWNLOAD
-        Core.Logger.Error($"No compatible .NET 10 runtime was found, and this build does not download one.");
-        Core.Logger.Error($"Install the .NET 10 Runtime from https://dotnet.microsoft.com/download/dotnet/10.0");
+        Core.Logger.Error($"No compatible .NET {_partialVersion} Runtime was found, and this build does not download one.");
+        Core.Logger.Error($"Install the .NET {_partialVersion} Runtime from https://dotnet.microsoft.com/download/dotnet/{_partialVersion}");
         Core.Logger.Error($"or place a portable runtime in: '{portableDir}'");
 #else
 #if WINDOWS && !NO_DOTNET_INSTALLER
         // Try to install runtime then attempt system detection/installation again
-        MelonDebug.Log("Attempting to reinstall .NET runtime and load hostfxr from system");
+        MelonDebug.Log($"Attempting to reinstall .NET {_partialVersion} Runtime and load hostfxr from system");
         if (DotnetInstaller.AttemptInstall()
-            && DotnetLib.GetHostFxrSystemPath(out path)
-            && !string.IsNullOrEmpty(path)
-            && ((_module = DotnetLib.TryLoad(path)) != null))
+            && DotnetLib.GetHostFxrSystemPath(out systemDir)
+            && !string.IsNullOrEmpty(systemDir))
         {
-            Core.Logger.Msg($"Using .NET runtime: '{path}'");
-            if (InitializeDomain(runtimeConfigPath, nativeHostPath))
+            if (File.Exists(systemDir))
+                systemDir = Path.GetDirectoryName( // dotnet
+                Path.GetDirectoryName( // host
+                Path.GetDirectoryName( // fxr
+                Path.GetDirectoryName( // (version)
+                systemDir))))!;
+
+            MelonDebug.Log($"Attempting to load hostfxr using .NET runtime from: {systemDir}");
+            if (ScanDirectory(systemDir)
+                && InitializeDomain(runtimeConfigPath, nativeHostPath))
                 return;
         }
 #endif
 
         // Try to download portable runtime from repository then attempt to use it again
-        MelonDebug.Log($"Attempting to download .NET runtime from repository and load hostfxr from: {portableDir}");
+        MelonDebug.Log($"Attempting to download .NET {_partialVersion} Runtime from portable package and load hostfxr from: {portableDir}");
         if (DotnetPortable.AttemptInstall()
             && ScanDirectory(portableDir)
             && InitializeDomain(runtimeConfigPath, nativeHostPath))
@@ -236,8 +251,8 @@ internal static class DotnetHandler
 #endif
 
         string[] foundFiles = Directory.GetFiles(path, filename, SearchOption.AllDirectories);
-        hostfxrPath = foundFiles.FirstOrDefault();
-        return (hostfxrPath != null);
+        hostfxrPath = foundFiles.FirstOrDefault(x => !string.IsNullOrEmpty(x) && x.Contains(_version));
+        return !string.IsNullOrEmpty(hostfxrPath);
     }
     
     // Requires the bootstrap handle to be passed first

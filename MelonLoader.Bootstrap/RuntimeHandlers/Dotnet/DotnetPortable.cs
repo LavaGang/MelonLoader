@@ -41,8 +41,8 @@ internal static class DotnetPortable
         }
 
         FileDownload downloadRequest = new(dotnetRuntimeDownload);
-        
         Core.Logger.Msg($"Downloading the Portable .NET Runtime from: {dotnetRuntimeDownload}");
+
         var tempPath = Path.GetTempFileName() + ".tmp";
         (bool, string?)? resp = null;
         try

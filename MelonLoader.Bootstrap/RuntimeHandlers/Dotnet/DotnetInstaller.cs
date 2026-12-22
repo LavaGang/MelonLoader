@@ -5,7 +5,18 @@ namespace MelonLoader.Bootstrap.RuntimeHandlers.Dotnet;
 
 internal static class DotnetInstaller
 {
-    private static readonly FileDownload downloadRequest = new(dotnetRuntimeDownload);
+    private static string GetDownloadURL()
+    {
+#if WINDOWS && X86
+        return $"https://aka.ms/dotnet/{DotnetHandler._partialVersion}/dotnet-runtime-win-x86.exe";
+
+#elif WINDOWS && X64
+        return $"https://aka.ms/dotnet/{DotnetHandler._partialVersion}/dotnet-runtime-win-x64.exe";
+
+#else
+        return null;
+#endif
+    }
 
     private static string GetDownloadURL()
     {
@@ -24,8 +35,15 @@ internal static class DotnetInstaller
     private static async Task<bool> AttemptInstallAsync()
     {
         string dotnetRuntimeDownload = GetDownloadURL();
+        if (string.IsNullOrEmpty(dotnetRuntimeDownload))
+        {
+            Core.Logger.Error("No .NET Runtime installer exists for this Platform!");
+            return false;
+        }
+
+        FileDownload downloadRequest = new(dotnetRuntimeDownload);
         Core.Logger.Msg($"Downloading the .NET Runtime Installer from: {dotnetRuntimeDownload}");
-        
+
         var tempPath = Path.GetTempFileName() + ".exe";
         (bool, string?)? resp = null;
         try
