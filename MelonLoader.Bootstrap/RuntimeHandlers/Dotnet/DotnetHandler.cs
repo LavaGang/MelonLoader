@@ -10,10 +10,10 @@ internal static class DotnetHandler
     private static DotnetLib? _module;
     private static Action? _startFunc;
 
-    internal static string _version = "6.0.36";
-    internal static string _partialVersion = "6.0";
-    private static string _netFolder = "net6";
-    
+    internal const string _version = "6.0.36";
+    internal const string _partialVersion = "6.0";
+    private const string _netFolder = "net6";
+
     public static void Initialize()
     {
         var managedDir = Path.Combine(LoaderConfig.Current.Loader.BaseDirectory, "MelonLoader", _netFolder);
@@ -44,7 +44,7 @@ internal static class DotnetHandler
                             Path.GetDirectoryName( // (version)
                                 portableDir))))!;
 
-            MelonDebug.Log($"Attempting to load hostfxr using .NET runtime from: {portableDir}");
+            MelonDebug.Log($"Scanning for HostFXR Variant in: {portableDir}");
             if (ScanDirectory(portableDir)
                 && InitializeDomain(runtimeConfigPath, nativeHostPath))
                 return;
@@ -52,7 +52,7 @@ internal static class DotnetHandler
 
         // Try to use a portable runtime from game directory
         portableDir = Path.Combine(Exports.ProcessDirectory, "dotnet");
-        MelonDebug.Log($"Attempting to load hostfxr using .NET runtime from: {portableDir}");
+        MelonDebug.Log($"Scanning for HostFXR Variant in: {portableDir}");
         if (ScanDirectory(portableDir)
             && InitializeDomain(runtimeConfigPath, nativeHostPath))
             return;
@@ -61,7 +61,7 @@ internal static class DotnetHandler
         if (portableDir != basePortableDir)
         {
             portableDir = basePortableDir;
-            MelonDebug.Log($"Attempting to load hostfxr using .NET runtime from: {portableDir}");
+            MelonDebug.Log($"Scanning for HostFXR Variant in: {portableDir}");
             if (ScanDirectory(portableDir)
                 && InitializeDomain(runtimeConfigPath, nativeHostPath))
                 return;
@@ -69,13 +69,12 @@ internal static class DotnetHandler
         
         // Try to use a portable runtime from repository
         portableDir = Path.Combine(LoaderConfig.Current.Loader.BaseDirectory, "MelonLoader", "Dependencies", "dotnet");
-        MelonDebug.Log($"Attempting to load hostfxr using .NET runtime from: {portableDir}");
+        MelonDebug.Log($"Scanning for HostFXR Variant in: {portableDir}");
         if (ScanDirectory(portableDir)
             && InitializeDomain(runtimeConfigPath, nativeHostPath))
             return;
 
         // Try the normal system detection/installation
-        MelonDebug.Log("Attempting to load hostfxr from system");
         if (DotnetLib.GetHostFxrSystemPath(out var systemDir)
             && !string.IsNullOrEmpty(systemDir))
         {
@@ -86,7 +85,7 @@ internal static class DotnetHandler
                 Path.GetDirectoryName( // (version)
                 systemDir))))!;
 
-            MelonDebug.Log($"Attempting to load hostfxr using .NET runtime from: {systemDir}");
+            MelonDebug.Log($"Scanning for HostFXR Variant in: {systemDir}");
             if (ScanDirectory(systemDir)
                 && InitializeDomain(runtimeConfigPath, nativeHostPath))
                 return;
@@ -111,7 +110,7 @@ internal static class DotnetHandler
                 Path.GetDirectoryName( // (version)
                 systemDir))))!;
 
-            MelonDebug.Log($"Attempting to load hostfxr using .NET runtime from: {systemDir}");
+            MelonDebug.Log($"Scanning for HostFXR Variant in: {systemDir}");
             if (ScanDirectory(systemDir)
                 && InitializeDomain(runtimeConfigPath, nativeHostPath))
                 return;
@@ -246,13 +245,77 @@ internal static class DotnetHandler
             return false;
         
         string filename = $"hostfxr.{Exports.LibExtension}";
+        hostfxrPath = ScanForHostFXRNativeLibrary(path, filename);
+        
 #if !WINDOWS
-        filename = $"lib{filename}";
+        if (string.IsNullOrEmpty(hostfxrPath))
+            hostfxrPath = ScanForHostFXRNativeLibrary(path, $"lib{filename}");
 #endif
-
-        string[] foundFiles = Directory.GetFiles(path, filename, SearchOption.AllDirectories);
-        hostfxrPath = foundFiles.FirstOrDefault(x => !string.IsNullOrEmpty(x) && x.Contains(_version));
+        
         return !string.IsNullOrEmpty(hostfxrPath);
+    }
+
+    private static string? ScanForHostFXRNativeLibrary(string path, string fileName)
+    {
+        // Find All HostFXR Native Libraries
+        string[] foundFiles = Directory.GetFiles(path, fileName, SearchOption.AllDirectories);
+        if (foundFiles.Length <= 0)
+            return null;
+        
+        // Sort HostFXR Variants by Version
+        foundFiles = foundFiles.OrderByDescending(filePath =>
+        {
+            if (string.IsNullOrEmpty(filePath))
+                return new Version(0, 0);
+            
+            string directoryName = Path.GetFileName(Path.GetDirectoryName(filePath))!;
+            return Version.TryParse(directoryName, out Version? version)
+                ? version
+                : new Version(0, 0);
+        }).ToArray();
+        
+        // Find HostFXR Variant by Exact Version
+        string? hostfxrPath = foundFiles.FirstOrDefault(filePath => 
+        {
+            if (string.IsNullOrEmpty(filePath))
+                return false;
+            
+            string directoryName = Path.GetFileName(Path.GetDirectoryName(filePath))!;
+            return directoryName == _version;
+        });
+        if (!string.IsNullOrEmpty(hostfxrPath))
+        {
+            MelonDebug.Log($"Found HostFXR Variant by Exact Version: {_version}");
+            return hostfxrPath;
+        }
+        
+        // Find HostFXR Variant by Partial Version
+        hostfxrPath = foundFiles.FirstOrDefault(filePath => 
+        {
+            if (string.IsNullOrEmpty(filePath))
+                return false;
+            
+            string directoryName = Path.GetFileName(Path.GetDirectoryName(filePath))!;
+            return directoryName.StartsWith(_partialVersion);
+        });
+        if (!string.IsNullOrEmpty(hostfxrPath))
+        {
+            string directoryName = Path.GetFileName(Path.GetDirectoryName(hostfxrPath))!;
+            MelonDebug.Log($"Found HostFXR Variant by Partial Version: {directoryName}");
+            return hostfxrPath;
+        }
+
+        // Use Latest HostFXR Variant found and hope it works
+        hostfxrPath = foundFiles.FirstOrDefault(x => !string.IsNullOrEmpty(x));
+        if (!string.IsNullOrEmpty(hostfxrPath))
+        {
+            string directoryName = Path.GetFileName(Path.GetDirectoryName(hostfxrPath))!;
+            MelonDebug.Log($"Defaulted to Latest HostFXR Variant: {directoryName}");
+            return hostfxrPath;
+        }
+        
+        // Return Default
+        return null;
     }
     
     // Requires the bootstrap handle to be passed first
