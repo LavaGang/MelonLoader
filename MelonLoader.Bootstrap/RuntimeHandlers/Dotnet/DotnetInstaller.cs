@@ -18,15 +18,6 @@ internal static class DotnetInstaller
 #endif
     }
 
-    private static string GetDownloadURL()
-    {
-#if X64
-        return $"https://aka.ms/dotnet/{DotnetHandler._partialVersion}/dotnet-runtime-win-x64.exe";
-#else
-        return $"https://aka.ms/dotnet/{DotnetHandler._partialVersion}/dotnet-runtime-win-x86.exe";
-#endif
-    }
-
     public static bool AttemptInstall()
     {
         return AttemptInstallAsync().GetAwaiter().GetResult();
