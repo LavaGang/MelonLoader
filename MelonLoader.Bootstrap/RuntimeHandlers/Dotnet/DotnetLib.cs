@@ -47,7 +47,7 @@ public class DotnetLib
             || !File.Exists(path))
             return null;
 
-        MelonDebug.Log($"Attempting to use HostFXR Path: {path}");
+        MelonDebug.Log($"Attempting to load Native Library from HostFXR Path: {path}");
         if (!NativeLibrary.TryLoad(path, out nint _module))
         {
             MelonDebug.Log($"Failed to load Native Library from HostFXR Path: {path}");

@@ -1,5 +1,6 @@
 | Versions: |
 | - |
+| [v0.7.6](#v076) |
 | [v0.7.5](#v075) |
 | [v0.7.4](#v074) |
 | [v0.7.3](#v073) |
@@ -41,6 +42,12 @@
 | [v0.0.3](#v003) |
 | [v0.0.2](#v002) |
 | [v0.0.1](#v001) |
+
+---
+
+### v0.7.6
+
+1. Fixed an issue with .NET Handler getting confused about which HostFXR folder to use when multiple versions exist
 
 ---
 

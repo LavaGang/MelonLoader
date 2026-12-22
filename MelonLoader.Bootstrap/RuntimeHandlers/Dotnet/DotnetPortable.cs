@@ -10,21 +10,21 @@ internal static class DotnetPortable
     private static string GetDownloadURL()
     {
 #if WINDOWS && X86
-        return "https://builds.dotnet.microsoft.com/dotnet/Runtime/6.0.36/dotnet-runtime-6.0.36-win-x86.zip";
-        
+        return $"https://builds.dotnet.microsoft.com/dotnet/Runtime/{DotnetHandler._version}/dotnet-runtime-{DotnetHandler._version}-win-x86.zip";
+
 #elif WINDOWS && X64
-        return "https://builds.dotnet.microsoft.com/dotnet/Runtime/6.0.36/dotnet-runtime-6.0.36-win-x64.zip";
+        return $"https://builds.dotnet.microsoft.com/dotnet/Runtime/{DotnetHandler._version}/dotnet-runtime-{DotnetHandler._version}-win-x64.zip";
 #elif LINUX && X64
-        return "https://builds.dotnet.microsoft.com/dotnet/Runtime/6.0.36/dotnet-runtime-6.0.36-linux-x64.tar.gz";
+        return $"https://builds.dotnet.microsoft.com/dotnet/Runtime/{DotnetHandler._version}/dotnet-runtime-{DotnetHandler._version}-linux-x64.tar.gz";
 #elif OSX && X64
-        return "https://builds.dotnet.microsoft.com/dotnet/Runtime/6.0.36/dotnet-runtime-6.0.36-osx-x64.tar.gz"; 
+        return $"https://builds.dotnet.microsoft.com/dotnet/Runtime/{DotnetHandler._version}/dotnet-runtime-{DotnetHandler._version}-osx-x64.tar.gz";
         
 #elif WINDOWS && ARM64
-        return "https://builds.dotnet.microsoft.com/dotnet/Runtime/6.0.36/dotnet-runtime-6.0.36-win-arm64.zip";
+        return $"https://builds.dotnet.microsoft.com/dotnet/Runtime/{DotnetHandler._version}/dotnet-runtime-{DotnetHandler._version}-win-arm64.zip";
 #elif LINUX && ARM64
-        return "https://builds.dotnet.microsoft.com/dotnet/Runtime/6.0.36/dotnet-runtime-6.0.36-linux-arm64.tar.gz";
+        return $"https://builds.dotnet.microsoft.com/dotnet/Runtime/{DotnetHandler._version}/dotnet-runtime-{DotnetHandler._version}-linux-arm64.tar.gz";
 #elif OSX && ARM64
-        return "https://builds.dotnet.microsoft.com/dotnet/Runtime/6.0.36/dotnet-runtime-6.0.36-osx-arm64.tar.gz"; 
+        return $"https://builds.dotnet.microsoft.com/dotnet/Runtime/{DotnetHandler._version}/dotnet-runtime-{DotnetHandler._version}-osx-arm64.tar.gz";
         
 #else
         return null;
@@ -41,8 +41,8 @@ internal static class DotnetPortable
         }
 
         FileDownload downloadRequest = new(dotnetRuntimeDownload);
-        
         Core.Logger.Msg($"Downloading the Portable .NET Runtime from: {dotnetRuntimeDownload}");
+
         var tempPath = Path.GetTempFileName() + ".tmp";
         (bool, string?)? resp = null;
         try
