@@ -15,5 +15,7 @@ internal class BootstrapLibrary
     internal BoolRetFn IsConsoleOpen { get; private set; }
     internal GetLoaderConfigFn GetLoaderConfig { get; private set; }
     internal Il2CppGenerateFn Il2CppGenerate { get; private set; }
+#if ANDROID
     internal AndroidGetJavaVMFn AndroidGetJavaVM { get; private set; }
+#endif
 }
