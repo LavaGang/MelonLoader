@@ -53,7 +53,7 @@ namespace MelonLoader
             if (IsWindows)
                 CurrentPlatform = IsGame32Bit() ? MelonPlatformAttribute.CompatiblePlatforms.WINDOWS_X86 : MelonPlatformAttribute.CompatiblePlatforms.WINDOWS_X64;
             if (IsUnix)
-                CurrentPlatform = MelonPlatformAttribute.CompatiblePlatforms.LINUX;
+                CurrentPlatform = IsAndroid ? MelonPlatformAttribute.CompatiblePlatforms.ANDROID : MelonPlatformAttribute.CompatiblePlatforms.LINUX;
             if (IsMac)
                 CurrentPlatform = MelonPlatformAttribute.CompatiblePlatforms.MAC;
         }
