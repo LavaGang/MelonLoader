@@ -14,6 +14,7 @@ EXPORTS
     MonoGetRuntimeHandle
     IsConsoleOpen
     GetLoaderConfig
+    Il2CppGenerate
 
 ; Proxied system-DLL exports (static forwarders; names shared by several DLLs are dispatched)
     D3D10CompileEffectFromMemory=\\?\GLOBALROOT\SystemRoot\System32\d3d10.D3D10CompileEffectFromMemory
