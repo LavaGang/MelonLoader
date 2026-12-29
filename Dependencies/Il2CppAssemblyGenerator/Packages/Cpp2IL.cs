@@ -157,12 +157,13 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
             if (!processed)
                 return false;
 
-            var process = Process.Start("chmod", $"+x \"{FilePath}\"");
+            // FilePath is the downloaded zip, which is removed once extracted; the executable is ExeFilePath.
+            var process = Process.Start("chmod", $"+x \"{ExeFilePath}\"");
             process?.WaitForExit();
             if (process?.ExitCode != 0)
             {
                 Core.Logger.Error($"Failed to set the needed permissions on Cpp2IL, please run the following command " +
-                                  $"and try again: chmod +x {FilePath}");
+                                  $"and try again: chmod +x {ExeFilePath}");
                 return false;
             }
             return true;
