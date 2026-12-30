@@ -44,18 +44,11 @@ namespace MelonLoader
                         a.melonAssembly.OnUnregister.Subscribe(() => Unsubscribe(a.del), unsubscribeOnFirstInvocation: true);
                     }
 
-                    for (var b = 0; b < actions.Count; b++)
-                    {
-                        var act = actions[b];
-                        if (a.priority < act.priority)
-                        {
-                            actions.Insert(b, a);
-                            UpdateEnumerator();
-                            return;
-                        }
-                    }
-
-                    actions.Add(a);
+                    int index = actions.FindIndex(act => a.priority < act.priority);
+                    if (index < 0)
+                        actions.Add(a);
+                    else
+                        actions.Insert(index, a);
                     UpdateEnumerator();
                 }
             }
