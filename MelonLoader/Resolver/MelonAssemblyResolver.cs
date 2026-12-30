@@ -49,7 +49,7 @@ public class MelonAssemblyResolver
         {
             var filePath = Path.Combine(MelonEnvironment.OurRuntimeDirectory, fileName);
             if (!File.Exists(filePath))
-                return;
+                continue;
 
             Assembly assembly;
             try
@@ -63,7 +63,7 @@ public class MelonAssemblyResolver
             catch { assembly = null; }
 
             if (assembly == null)
-                return;
+                continue;
 
             string assemblyName = assembly.GetName().Name;
             if (string.IsNullOrEmpty(assemblyName))
