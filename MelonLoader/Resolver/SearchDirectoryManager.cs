@@ -23,8 +23,6 @@ internal static class SearchDirectoryManager
             return;
 
         path = Path.GetFullPath(path);
-        if (path.ContainsExtension())
-            return;
 
         SearchDirectoryInfo searchDirectory = SearchDirectoryList.FirstOrDefault(x => x.Path.Equals(path));
         if (searchDirectory != null)
@@ -44,8 +42,6 @@ internal static class SearchDirectoryManager
             return;
 
         path = Path.GetFullPath(path);
-        if (path.ContainsExtension())
-            return;
 
         SearchDirectoryInfo searchDirectory = SearchDirectoryList.FirstOrDefault(x => x.Path.Equals(path));
         if (searchDirectory == null)
@@ -63,7 +59,7 @@ internal static class SearchDirectoryManager
         while (enumerator.MoveNext())
         {
             string folderPath = enumerator.Current?.Path;
-            if (folderPath.ContainsExtension() || !Directory.Exists(folderPath))
+            if (!Directory.Exists(folderPath))
                 continue;
 
             MelonDebug.Msg($"[MelonAssemblyResolver] Searching directory {folderPath}");
